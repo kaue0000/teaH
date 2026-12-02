@@ -4,13 +4,15 @@ This project was generated using [Angular CLI](https://github.com/angular/angula
 
 ## Development server
 
-To start a local development server, run:
+To start the local prototype server, run:
 
 ```bash
-ng serve
+npm start
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+Open `http://localhost:3001/` after the server starts. The login, registration,
+calls, and sample replies are local demonstrations; no backend or AI is used.
+The application automatically reloads whenever you modify its source files.
 
 ## Code scaffolding
 
