@@ -19,7 +19,7 @@ Auxiliar professores em atendimentos relacionados a dúvidas operacionais, regra
 5. O professor aceita ou edita ou rejeita (manda gerar novamente) o rascunho.
 6. A resposta final pode ser copiada e enviada pelo canal original.
 
-Atualmente, o backend oferece sugestão de resposta por texto e anexos, integração com Ollama, autenticação de professores pelo Firebase e persistência de mensagens, sugestões e revisões no PostgreSQL. O RAG e a persistência de documentos continuam planejados.
+O backend oferece sugestão de resposta por texto e anexos, integração com Ollama, autenticação pelo Firebase e persistência no PostgreSQL. O RAG indexa materiais em PDF/TXT usando embeddings do Ollama e pgvector. Cada professor gerencia um acervo privado; administradores gerenciam o acervo compartilhado, disponível para todos os professores.
 
 ## Funcionalidades previstas
 
@@ -34,7 +34,7 @@ Atualmente, o backend oferece sugestão de resposta por texto e anexos, integra�
 
 ### Uso de contexto por RAG
 
-A versão futura pode consultar uma base de conhecimento própria do professor por meio de RAG:
+A geração de respostas consulta até quatro trechos relevantes dos materiais acessíveis ao professor: seus documentos privados e os documentos compartilhados pelo administrador. As fontes recuperadas são retornadas com o rascunho e registradas na relação `sugestao_fontes`.
 
 - **Regras e prazos:** planos de ensino, ementas, cronogramas, editais e regimento escolar.
 - **Avaliações:** rubricas, espelhos de prova, gabaritos comentados e orientações de atividades.
@@ -42,7 +42,7 @@ A versão futura pode consultar uma base de conhecimento própria do professor p
 - **Material didático:** apostilas, slides, exercícios, bibliografia e planos de aula.
 - **Inclusão:** diretrizes institucionais, Plano Educacional Individualizado e orientações da coordenação.
 
-Essa abordagem permitirá ancorar as respostas em fontes verificáveis e reduzir respostas baseadas em informações não fornecidas pelo contexto.
+O RAG complementa o contexto do chamado; não substitui a revisão humana nem autoriza a IA a prometer prazos ou tomar decisões.
 
 ## Tipos de chamados atendidos
 
@@ -96,14 +96,13 @@ Após enviar o texto por WhatsApp, e-mail, SIGAA ou outro canal externo, o profe
 | `sugestao_fontes`   | Relação entre o rascunho e os trechos utilizados               |
 | `revisoes`          | Decisão humana, texto final e justificativa                    |
 
-O backend persiste mensagens, sugestões e revisões no PostgreSQL. Em `mensagens`,
+O backend persiste mensagens, sugestões, revisões e materiais no PostgreSQL. Em `mensagens`,
 `usuario_id` identifica o remetente e `professor_id` o docente responsável. O ID
 público selecionado pelo aluno é um Firebase UID; o servidor valida que pertence
 a um professor ativo e o associa ao ID interno do usuário no banco. Consultas,
 novas sugestões e revisões verificam esse vínculo, de modo que outro professor
 não pode acessar o chamado. O Firebase Auth continua responsável pelas
-credenciais e pelos tokens. O armazenamento de documentos e o RAG ainda não
-estão implementados.
+credenciais e pelos tokens. Em `documentos`, `escopo = 'privado'` identifica materiais pertencentes a um único professor; `escopo = 'compartilhado'` identifica materiais globais, sem proprietário. A recuperação vetorial sempre filtra por esses escopos antes de selecionar trechos. O arquivo original não é guardado em diretório local: texto extraído, chunks e embeddings são persistidos no banco.
 
 ## Tecnologias
 
@@ -145,8 +144,11 @@ docker compose up -d ollama backend frontend
 
 O Compose também inicia o PostgreSQL com pgvector. Antes de iniciar o backend,
 ele aplica automaticamente as migrations numeradas em `backend/migrations`.
-Crie o `.env` da raiz a partir de `.env.example` e defina uma senha para
-`POSTGRES_PASSWORD`. Para aplicar as migrations sem iniciar o restante da
+Crie o `.env` da raiz a partir de `.env.example` e configure `POSTGRES_PASSWORD`,
+`FIREBASE_API_KEY` e `ADMIN_UIDS` (lista de UIDs Firebase separados por vírgula).
+O `serviceAccount.json` do Firebase deve estar disponível em `backend/`.
+O serviço `ollama-init` baixa o modelo de chat e o modelo de embeddings definidos
+em `OLLAMA_MODEL` e `EMBEDDING_MODEL`. Para aplicar as migrations sem iniciar o restante da
 aplicação:
 
 ```bash
@@ -154,14 +156,51 @@ docker compose up -d db
 docker compose run --rm --no-deps backend sh -c "npm ci && npm run migration:run"
 ```
 
-Na primeira inicialização, o modelo configurado no backend precisa estar disponível no Ollama:
-
-```bash
-docker exec -it ollama ollama pull llama3.2:3b
-```
-
 O backend ficará disponível em `http://localhost:3001`, usando a porta do container publicada pelo Docker Compose. O Ollama ficará disponível na porta `11435` do computador.
 O frontend ficará disponível em `http://localhost:4200`.
+
+### Gerenciar materiais de apoio
+
+Todas as rotas abaixo exigem `Authorization: Bearer <Firebase ID token>`.
+
+- `POST /materiais`: professor envia um PDF ou TXT como material privado, usando multipart/form-data com o campo `arquivo`.
+- `GET /materiais`: lista os materiais privados do professor e os compartilhados.
+- `DELETE /materiais/:id`: remove apenas material privado pertencente ao professor autenticado.
+- `GET /admin/materiais`: administrador lista os materiais compartilhados.
+- `POST /admin/materiais`: administrador envia um material compartilhado, também no campo multipart `arquivo`.
+- `DELETE /admin/materiais/:id`: administrador remove material compartilhado.
+
+Exemplo de envio privado:
+
+```bash
+curl -X POST http://localhost:3001/materiais \
+  -H "Authorization: Bearer $FIREBASE_ID_TOKEN" \
+  -F "arquivo=@./plano-de-ensino.pdf"
+```
+
+O documento é extraído, protegido contra credenciais explícitas, dividido em
+trechos sobrepostos e convertido em embeddings por `EMBEDDING_MODEL`. PDFs com
+tabelas semanais que tenham cabeçalhos de dias e horários são reformatados
+preservando a relação entre cada horário, dia e célula antes da indexação. Se
+reenviar um documento com o mesmo nome e escopo, a nova versão substitui a
+anterior na busca; referências de sugestões já geradas continuam preservadas.
+O fluxo
+de sugestões recupera os quatro trechos mais próximos no pgvector e limita a
+busca aos materiais compartilhados e aos materiais privados do professor
+responsável pelo chamado. A resposta inclui `fontes`; os chamados pendentes
+também exibem essas fontes para conferência humana.
+
+Use PDFs digitais com texto selecionável; OCR para PDFs digitalizados e imagens
+não está incluído. Obtenha um Firebase ID token pelo fluxo de login já existente
+(`POST /auth/login`) e use o UID do administrador em `ADMIN_UIDS` para as rotas
+do acervo compartilhado.
+
+Para validar a recuperação, cadastre um PDF/TXT com um fato específico por uma
+das rotas acima, depois gere uma sugestão com um chamado relacionado. Confira
+`fontes` na resposta de `POST /chamados/sugerir-resposta` ou em
+`GET /chamados/pendentes`. Repita com um segundo professor: ele não deve ver
+nem recuperar materiais privados do primeiro, mas deve poder usar os materiais
+compartilhados. Um token de aluno não pode acessar as rotas de materiais.
 
 ### Execução local do frontend
 
