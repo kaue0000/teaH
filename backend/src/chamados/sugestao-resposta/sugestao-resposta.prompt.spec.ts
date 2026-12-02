@@ -25,6 +25,36 @@ describe('prompt de sugestão de resposta', () => {
     expect(prompt).toContain('O docente lê e revisa o rascunho');
   });
 
+  it('prioriza respostas diretas quando há evidência documental para a pergunta completa', () => {
+    const prompt = buildSugestaoRespostaPrompt('Você dá aula quinta-feira?');
+
+    expect(prompt).toContain(
+      'em qualquer assunto, quando o chamado contém uma pergunta completa e uma fonte relevante fornece a evidência necessária para respondê-la, responda diretamente',
+    );
+    expect(prompt).toContain(
+      'não transforme a resposta em uma pergunta ao solicitante',
+    );
+    expect(prompt).toContain(
+      'Se a pergunta estiver completa e a evidência responder, use lista vazia de informações adicionais e responda',
+    );
+    expect(prompt).toContain(
+      'Se faltar no chamado um dado realmente necessário para localizar ou interpretar a resposta, peça somente esse dado',
+    );
+    expect(prompt).toContain(
+      'Distingua informação existente de decisão ou previsão',
+    );
+    expect(prompt).toContain('são consultas factuais, não pedidos de previsão');
+    expect(prompt).toContain(
+      'em qualquer assunto, quando o chamado contém uma pergunta completa e uma fonte relevante fornece a evidência necessária para respondê-la, responda diretamente',
+    );
+    expect(prompt).toContain(
+      'É permitido informar diretamente uma data, horário ou prazo publicado explicitamente em uma fonte relevante',
+    );
+    expect(prompt).toContain(
+      'Se a fonte documenta a data ou horário, responda diretamente com o dado publicado',
+    );
+  });
+
   it('inclui exemplos de lista vazia e preenchida e exige coerência com o rascunho', () => {
     const prompt = buildSugestaoRespostaPrompt(
       'Preciso de ajuda com meu cadastro.',
@@ -43,7 +73,7 @@ describe('prompt de sugestão de resposta', () => {
     expect(prompt).toContain('Falar sobre você, sobre IA');
     expect(prompt).toContain('O que a pessoa não disse, não mencione');
     expect(prompt).toContain(
-      'Use apenas os substantivos que estão na mensagem. Nunca copie palavras dos exemplos, exceto ao pedir a série',
+      'Use apenas os substantivos que estão na mensagem, exceto os necessários para transmitir fatos explícitos de uma fonte relevante',
     );
     expect(prompt).toContain(
       'Exemplo de decisão: mensagem "libere o acesso ao laboratório"',

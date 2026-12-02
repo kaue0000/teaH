@@ -1,0 +1,1 @@
+.env: key_present=yes value_nonempty=39

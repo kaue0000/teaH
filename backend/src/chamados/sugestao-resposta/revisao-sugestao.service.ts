@@ -12,6 +12,7 @@ import type { SugestaoRespostaResultado } from './sugestao-resposta.service';
 import { RevisaoDecisao } from './revisao-decisao';
 import type { RevisarSugestaoDto } from './dto/revisar-sugestao.dto';
 import { UserRole } from '../../auth/user-role';
+import type { FonteRag } from '../../materiais/materiais.service';
 
 interface IdRow {
   id: string;
@@ -33,6 +34,7 @@ export interface ChamadoPendente {
   rascunho: string;
   criadoEm: Date;
   alunoNome: string | null;
+  fontes: FonteRag[];
 }
 
 export interface ChamadoAluno {
@@ -50,7 +52,9 @@ export interface ChamadoAluno {
 export class RevisaoSugestaoService {
   constructor(private readonly postgres: PostgresService) {}
 
-  async listarChamadosDoAluno(aluno: AuthenticatedAluno): Promise<ChamadoAluno[]> {
+  async listarChamadosDoAluno(
+    aluno: AuthenticatedAluno,
+  ): Promise<ChamadoAluno[]> {
     return this.postgres.transaction(async (client) => {
       const usuarioId = await this.obterUsuarioId(
         client,
@@ -107,7 +111,19 @@ export class RevisaoSugestaoService {
            mensagem.conteudo_mascarado AS texto,
            sugestao.sugestao_original AS rascunho,
            mensagem.criado_em AS "criadoEm",
-           CASE WHEN aluno.papel = 'aluno' THEN aluno.nome END AS "alunoNome"
+           CASE WHEN aluno.papel = 'aluno' THEN aluno.nome END AS "alunoNome",
+           COALESCE((
+             SELECT json_agg(json_build_object(
+               'trechoDocumentoId', trecho.id::text,
+               'documento', documento.nome,
+               'trecho', trecho.conteudo
+             ))
+             FROM sugestao_fontes AS fonte
+             JOIN trechos_documento AS trecho
+               ON trecho.id = fonte.trecho_documento_id
+             JOIN documentos AS documento ON documento.id = trecho.documento_id
+             WHERE fonte.sugestao_id = sugestao.id
+           ), '[]'::json) AS fontes
          FROM mensagens AS mensagem
          JOIN usuarios AS aluno ON aluno.id = mensagem.usuario_id
          JOIN LATERAL (
@@ -183,6 +199,14 @@ export class RevisaoSugestaoService {
          RETURNING id`,
         [idMensagem, modelo.rows[0].id, resultado.rascunho],
       );
+      for (const fonte of resultado.fontes ?? []) {
+        await client.query(
+          `INSERT INTO sugestao_fontes (sugestao_id, trecho_documento_id)
+           VALUES ($1, $2)
+           ON CONFLICT DO NOTHING`,
+          [sugestao.rows[0].id, fonte.trechoDocumentoId],
+        );
+      }
 
       return {
         mensagemId: idMensagem,

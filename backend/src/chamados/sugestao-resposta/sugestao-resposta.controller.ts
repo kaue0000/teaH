@@ -62,6 +62,7 @@ export class SugestaoRespostaController {
     const resultado = await this.sugestaoResposta.sugerirResposta(
       dto.texto,
       arquivo,
+      request.professor,
     );
     const ids = await this.revisaoSugestao.registrarSugestao(
       resultado,
@@ -84,6 +85,7 @@ export class SugestaoRespostaController {
     const resultado = await this.sugestaoResposta.sugerirResposta(
       dto.texto,
       arquivo,
+      professor,
     );
     const ids = await this.revisaoSugestao.registrarSugestao(
       resultado,

@@ -3,7 +3,7 @@ services:
     image: ollama/ollama
     container_name: ollama
     ports:
-      - "127.0.0.1:11435:11434"   # só depuração; pode remover
+      - "127.0.0.1:11435:11434" # só depuração; pode remover
     volumes:
       - ollama-data:/root/.ollama
     healthcheck:
@@ -19,7 +19,12 @@ services:
         condition: service_healthy
     environment:
       OLLAMA_HOST: http://ollama:11434
-    entrypoint: ["/bin/sh", "-c", "ollama pull ${OLLAMA_MODEL:-llama3.2:3b} && ollama pull ${EMBEDDING_MODEL:-bge-m3}"]
+    entrypoint:
+      [
+        "/bin/sh",
+        "-c",
+        "ollama pull ${OLLAMA_MODEL:-llama3.2:3b} && ollama pull ${EMBEDDING_MODEL:-bge-m3}",
+      ]
     restart: "no"
 
   db:
@@ -31,7 +36,11 @@ services:
     volumes:
       - db-data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-app} -d ${POSTGRES_DB:-chamados}"]
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U ${POSTGRES_USER:-app} -d ${POSTGRES_DB:-chamados}",
+        ]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -45,6 +54,8 @@ services:
       OLLAMA_MODEL: ${OLLAMA_MODEL:-llama3.2:3b}
       EMBEDDING_MODEL: ${EMBEDDING_MODEL:-bge-m3}
       OLLAMA_TIMEOUT_MS: ${OLLAMA_TIMEOUT_MS:-120000}
+      ADMIN_UIDS: ${ADMIN_UIDS:-}
+      FIREBASE_API_KEY: ${FIREBASE_API_KEY:-}
       DATABASE_URL: postgres://${POSTGRES_USER:-app}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-chamados}
     ports:
       - "3001:3000"
@@ -54,6 +65,8 @@ services:
     depends_on:
       ollama:
         condition: service_healthy
+      ollama-init:
+        condition: service_completed_successfully
       db:
         condition: service_healthy
 

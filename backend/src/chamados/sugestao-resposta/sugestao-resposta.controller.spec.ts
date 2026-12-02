@@ -3,11 +3,14 @@ import { Test } from '@nestjs/testing';
 import { jest } from '@jest/globals';
 import request from 'supertest';
 import type { INestApplication } from '@nestjs/common';
+import { ConfigModule } from '@nestjs/config';
 import { FIREBASE_AUTH } from '../../auth/firebase-auth.constants';
+import { FirebaseAdminGuard } from '../../auth/firebase-admin.guard';
 import { FirebaseAlunoGuard } from '../../auth/firebase-aluno.guard';
 import { FirebaseProfessorGuard } from '../../auth/firebase-professor.guard';
 import { PostgresService } from '../../database/postgres.service';
 import { MODELO_PROVIDER } from '../../ia/providers/modelo.provider';
+import { MateriaisService } from '../../materiais/materiais.service';
 import { ProfessoresService } from '../../professores/professores.service';
 import { RevisaoSugestaoService } from './revisao-sugestao.service';
 import { SugestaoRespostaModule } from './sugestao-resposta.module';
@@ -70,14 +73,21 @@ describe('SugestaoRespostaController', () => {
     });
 
     const moduleRef = await Test.createTestingModule({
-      imports: [SugestaoRespostaModule],
+      imports: [
+        ConfigModule.forRoot({ isGlobal: true, ignoreEnvFile: true }),
+        SugestaoRespostaModule,
+      ],
     })
       .overrideProvider(MODELO_PROVIDER)
       .useValue({ gerar, analisarArquivo })
       .overrideProvider(FIREBASE_AUTH)
       .useValue({})
+      .overrideProvider(FirebaseAdminGuard)
+      .useValue({})
       .overrideProvider(PostgresService)
       .useValue({})
+      .overrideProvider(MateriaisService)
+      .useValue({ buscarContexto: async () => [] })
       .overrideProvider(RevisaoSugestaoService)
       .useValue({
         registrarSugestao,

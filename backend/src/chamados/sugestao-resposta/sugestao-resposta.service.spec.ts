@@ -2,7 +2,12 @@ import { jest } from '@jest/globals';
 import { Readable } from 'node:stream';
 import { Logger } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
+import type { AuthenticatedProfessor } from '../../auth/firebase-professor.guard';
 import { MODELO_PROVIDER } from '../../ia/providers/modelo.provider';
+import {
+  MateriaisService,
+  type FonteRag,
+} from '../../materiais/materiais.service';
 import { SugestaoRespostaService } from './sugestao-resposta.service';
 
 describe('Feature 3 - sugestão de resposta', () => {
@@ -24,6 +29,13 @@ describe('Feature 3 - sugestão de resposta', () => {
         textoDocumento?: string;
         format?: 'json';
       }) => Promise<RespostaModelo>
+    >();
+  const buscarContexto =
+    jest.fn<
+      (
+        professor: AuthenticatedProfessor | undefined,
+        texto: string,
+      ) => Promise<FonteRag[]>
     >();
   let service: SugestaoRespostaService;
 
@@ -80,6 +92,7 @@ describe('Feature 3 - sugestão de resposta', () => {
   beforeEach(async () => {
     gerar.mockReset();
     analisarArquivo.mockReset();
+    buscarContexto.mockReset().mockResolvedValue([]);
     analisarArquivo.mockResolvedValue({
       resposta: resposta('Olá. Reconhecemos a dificuldade relatada.'),
       modelo: 'llama3.2:latest',
@@ -88,6 +101,10 @@ describe('Feature 3 - sugestão de resposta', () => {
       providers: [
         SugestaoRespostaService,
         { provide: MODELO_PROVIDER, useValue: { gerar, analisarArquivo } },
+        {
+          provide: MateriaisService,
+          useValue: { buscarContexto },
+        },
       ],
     }).compile();
     service = moduleRef.get(SugestaoRespostaService);
@@ -105,6 +122,7 @@ describe('Feature 3 - sugestão de resposta', () => {
       texto: 'Não consigo acessar o portal.',
       status: 'RASCUNHO',
     });
+
     expect(analisarArquivo).toHaveBeenCalledWith(
       expect.objectContaining({
         imagemBase64: imagem.toString('base64'),
@@ -112,6 +130,48 @@ describe('Feature 3 - sugestão de resposta', () => {
       }),
     );
     expect(gerar).not.toHaveBeenCalled();
+  });
+
+  it('inclui fontes do professor no contexto e retorna as referências', async () => {
+    const professor: AuthenticatedProfessor = {
+      uid: 'professor-uid',
+      email: 'professor@example.com',
+      nome: 'Professor',
+    };
+    const fontes: FonteRag[] = [
+      {
+        trechoDocumentoId: '23',
+        documento: 'Calendário',
+        trecho: 'A prova de matemática ocorre em 12 de dezembro.',
+      },
+    ];
+    buscarContexto.mockResolvedValue(fontes);
+    gerar.mockResolvedValue({
+      resposta: resposta(
+        'Olá. Entendo a dúvida sobre a prova. A prova de matemática ocorre em 12 de dezembro.',
+      ),
+      modelo: 'llama3.2:latest',
+    });
+
+    await expect(
+      service.sugerirResposta(
+        'Quando ocorre a prova de matemática?',
+        undefined,
+        professor,
+      ),
+    ).resolves.toMatchObject({ fontes });
+
+    expect(buscarContexto).toHaveBeenCalledWith(
+      professor,
+      'Quando ocorre a prova de matemática?',
+    );
+    expect(gerar).toHaveBeenCalledWith(
+      expect.objectContaining({
+        mensagem: expect.stringMatching(
+          /FONTES DE APOIO RECUPERADAS:[\s\S]*A prova de matemática ocorre em 12 de dezembro\.[\s\S]*Agora responda apenas com o JSON para este chamado:[\s\S]*Quando ocorre a prova de matemática\?/,
+        ),
+      }),
+    );
   });
 
   it('gera sugestão com imagem mesmo sem texto digitado', async () => {
@@ -283,7 +343,7 @@ describe('Feature 3 - sugestão de resposta', () => {
     expect(gerar).toHaveBeenCalledWith(
       expect.objectContaining({
         mensagem: expect.stringContaining(
-          'Use apenas os substantivos que estão na mensagem. Nunca copie palavras dos exemplos.',
+          'Use apenas os substantivos que estão na mensagem, exceto os necessários para transmitir fatos explícitos de uma fonte relevante',
         ),
       }),
     );
@@ -377,13 +437,12 @@ describe('Feature 3 - sugestão de resposta', () => {
   });
 
   it('preserva informações adicionais retornadas mesmo sem pergunta no rascunho', async () => {
-    gerar
-      .mockResolvedValueOnce({
-        resposta: resposta('Olá. Reconhecemos a dificuldade relatada.', [
-          'Informação adicional',
-        ]),
-        modelo: 'llama3.2:latest',
-      });
+    gerar.mockResolvedValueOnce({
+      resposta: resposta('Olá. Reconhecemos a dificuldade relatada.', [
+        'Informação adicional',
+      ]),
+      modelo: 'llama3.2:latest',
+    });
 
     await expect(
       service.sugerirResposta('Não consigo acessar o portal.'),
