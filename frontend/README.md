@@ -1,9 +1,10 @@
-# Frontend
+# teaH — Frontend
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.0.
+Aplicação Angular para alunos e professores, integrada à API NestJS do teaH.
 
-## Development server
+## Executar
 
+<<<<<<< HEAD
 To start the local prototype server, run:
 
 ```bash
@@ -13,49 +14,45 @@ npm start
 Open `http://localhost:3001/` after the server starts. The login, registration,
 calls, and sample replies are local demonstrations; no backend or AI is used.
 The application automatically reloads whenever you modify its source files.
+=======
+Na raiz do projeto, `docker compose up` inicia o frontend em
+`http://localhost:4200` e o backend em `http://localhost:3001`. O frontend usa
+por padrão o backend na mesma máquina, na porta `3001`.
 
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+Para executar o Angular fora do Docker:
 
 ```bash
-ng generate --help
+npm ci
+npm start
 ```
 
-## Building
+Para apontar o navegador a uma API em outro endereço, defina
+`window.__TEAH_API_URL__` antes de iniciar a aplicação, por exemplo:
+>>>>>>> 85e8857 (docs: Documenta informações sobre o frontend e a integração com o backend)
 
-To build the project run:
+```html
+<script>
+  window.__TEAH_API_URL__ = 'https://api.exemplo.com';
+</script>
+```
+
+## Fluxos disponíveis
+
+- Cadastro de aluno e login pelo Firebase, autenticados pela API.
+- Envio de chamados com texto ou anexo PDF/TXT, seleção de professor e histórico
+  das respostas.
+- Revisão de chamados pelo professor: aprovar, editar e concluir, rejeitar a
+  sugestão ou gerar uma nova.
+- Biblioteca de materiais privados do professor, usados como contexto nas
+  sugestões da IA.
+
+O token é mantido somente na sessão do navegador e enviado como Bearer token
+para as rotas protegidas. A autorização de cada operação continua sendo
+validada pelo backend.
+
+## Verificar
 
 ```bash
-ng build
+npm run build
+npm test -- --watch=false
 ```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
