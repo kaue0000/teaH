@@ -1,344 +1,427 @@
-<!-- * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * -->
-<!-- * * * * * * * * * * * The content below * * * * * * * * * * * -->
-<!-- * * * * * * * * * * is only a placeholder * * * * * * * * * * -->
-<!-- * * * * * * * * * * and can be replaced.  * * * * * * * * * * -->
-<!-- * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * -->
-<!-- * * * * * * * * * Delete the template below * * * * * * * * * -->
-<!-- * * * * * * * to get started with your project! * * * * * * * -->
-<!-- * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * -->
-
-<style>
-  :host {
-    --bright-blue: oklch(51.01% 0.274 263.83);
-    --electric-violet: oklch(53.18% 0.28 296.97);
-    --french-violet: oklch(47.66% 0.246 305.88);
-    --vivid-pink: oklch(69.02% 0.277 332.77);
-    --hot-red: oklch(61.42% 0.238 15.34);
-    --orange-red: oklch(63.32% 0.24 31.68);
-
-    --gray-900: oklch(19.37% 0.006 300.98);
-    --gray-700: oklch(36.98% 0.014 302.71);
-    --gray-400: oklch(70.9% 0.015 304.04);
-
-    --red-to-pink-to-purple-vertical-gradient: linear-gradient(
-      180deg,
-      var(--orange-red) 0%,
-      var(--vivid-pink) 50%,
-      var(--electric-violet) 100%
-    );
-
-    --red-to-pink-to-purple-horizontal-gradient: linear-gradient(
-      90deg,
-      var(--orange-red) 0%,
-      var(--vivid-pink) 50%,
-      var(--electric-violet) 100%
-    );
-
-    --pill-accent: var(--bright-blue);
-
-    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
-      Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji",
-      "Segoe UI Symbol";
-    box-sizing: border-box;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-    display: block;
-    height: 100dvh;
-  }
-
-  h1 {
-    font-size: 3.125rem;
-    color: var(--gray-900);
-    font-weight: 500;
-    line-height: 100%;
-    letter-spacing: -0.125rem;
-    margin: 0;
-    font-family: "Inter Tight", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
-      Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji",
-      "Segoe UI Symbol";
-  }
-
-  p {
-    margin: 0;
-    color: var(--gray-700);
-  }
-
-  main {
-    width: 100%;
-    min-height: 100%;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 1rem;
-    box-sizing: inherit;
-    position: relative;
-  }
-
-  .angular-logo {
-    max-width: 9.2rem;
-  }
-
-  .content {
-    display: flex;
-    justify-content: space-around;
-    width: 100%;
-    max-width: 700px;
-    margin-bottom: 3rem;
-  }
-
-  .content h1 {
-    margin-top: 1.75rem;
-  }
-
-  .content p {
-    margin-top: 1.5rem;
-  }
-
-  .divider {
-    width: 1px;
-    background: var(--red-to-pink-to-purple-vertical-gradient);
-    margin-inline: 0.5rem;
-  }
-
-  .pill-group {
-    display: flex;
-    flex-direction: column;
-    align-items: start;
-    flex-wrap: wrap;
-    gap: 1.25rem;
-  }
-
-  .pill {
-    display: flex;
-    align-items: center;
-    --pill-accent: var(--bright-blue);
-    background: color-mix(in srgb, var(--pill-accent) 5%, transparent);
-    color: var(--pill-accent);
-    padding-inline: 0.75rem;
-    padding-block: 0.375rem;
-    border-radius: 2.75rem;
-    border: 0;
-    transition: background 0.3s ease;
-    font-family: var(--inter-font);
-    font-size: 0.875rem;
-    font-style: normal;
-    font-weight: 500;
-    line-height: 1.4rem;
-    letter-spacing: -0.00875rem;
-    text-decoration: none;
-    white-space: nowrap;
-  }
-
-  .pill:hover {
-    background: color-mix(in srgb, var(--pill-accent) 15%, transparent);
-  }
-
-  .pill-group .pill:nth-child(6n + 1) {
-    --pill-accent: var(--bright-blue);
-  }
-  .pill-group .pill:nth-child(6n + 2) {
-    --pill-accent: var(--electric-violet);
-  }
-  .pill-group .pill:nth-child(6n + 3) {
-    --pill-accent: var(--french-violet);
-  }
-
-  .pill-group .pill:nth-child(6n + 4),
-  .pill-group .pill:nth-child(6n + 5),
-  .pill-group .pill:nth-child(6n + 6) {
-    --pill-accent: var(--hot-red);
-  }
-
-  .pill-group svg {
-    margin-inline-start: 0.25rem;
-  }
-
-  .social-links {
-    display: flex;
-    align-items: center;
-    gap: 0.73rem;
-    margin-top: 1.5rem;
-  }
-
-  .social-links path {
-    transition: fill 0.3s ease;
-    fill: var(--gray-400);
-  }
-
-  .social-links a:hover svg path {
-    fill: var(--gray-900);
-  }
-
-  @media screen and (max-width: 650px) {
-    .content {
-      flex-direction: column;
-      width: max-content;
-    }
-
-    .divider {
-      height: 1px;
-      width: 100%;
-      background: var(--red-to-pink-to-purple-horizontal-gradient);
-      margin-block: 1.5rem;
-    }
-  }
-</style>
-
-<main class="main">
-  <div class="content">
-    <div class="left-side">
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        viewBox="0 0 982 239"
-        fill="none"
-        class="angular-logo"
+@if (!session.user()) {
+  <main class="min-h-screen bg-[#f5f6f2] p-3 text-[#18241f] sm:p-6 lg:p-8">
+    <div
+      class="mx-auto grid min-h-[calc(100vh-1.5rem)] max-w-[1440px] overflow-hidden rounded-[28px] bg-white shadow-[0_24px_80px_rgba(28,48,37,0.12)] sm:min-h-[calc(100vh-3rem)] lg:grid-cols-[1.02fr_0.98fr]"
+    >
+      <aside
+        class="relative hidden overflow-hidden bg-[#173b30] p-12 text-white lg:flex lg:flex-col lg:justify-between xl:p-16"
       >
-        <g clip-path="url(#a)">
-          <path
-            fill="url(#b)"
-            d="M388.676 191.625h30.849L363.31 31.828h-35.758l-56.215 159.797h30.848l13.174-39.356h60.061l13.256 39.356Zm-65.461-62.675 21.602-64.311h1.227l21.602 64.311h-44.431Zm126.831-7.527v70.202h-28.23V71.839h27.002v20.374h1.392c2.782-6.71 7.2-12.028 13.255-15.956 6.056-3.927 13.584-5.89 22.503-5.89 8.264 0 15.465 1.8 21.684 5.318 6.137 3.518 10.964 8.673 14.319 15.382 3.437 6.71 5.074 14.81 4.992 24.383v76.175h-28.23v-71.92c0-8.019-2.046-14.237-6.219-18.819-4.173-4.5-9.819-6.791-17.102-6.791-4.91 0-9.328 1.063-13.174 3.272-3.846 2.128-6.792 5.237-9.001 9.328-2.046 4.009-3.191 8.918-3.191 14.728ZM589.233 239c-10.147 0-18.82-1.391-26.103-4.091-7.282-2.7-13.092-6.382-17.511-10.964-4.418-4.582-7.528-9.655-9.164-15.219l25.448-6.136c1.145 2.372 2.782 4.663 4.991 6.954 2.209 2.291 5.155 4.255 8.837 5.81 3.683 1.554 8.428 2.291 14.074 2.291 8.019 0 14.647-1.964 19.884-5.81 5.237-3.845 7.856-10.227 7.856-19.064v-22.665h-1.391c-1.473 2.946-3.601 5.892-6.383 9.001-2.782 3.109-6.464 5.645-10.965 7.691-4.582 2.046-10.228 3.109-17.101 3.109-9.165 0-17.511-2.209-25.039-6.545-7.446-4.337-13.42-10.883-17.757-19.474-4.418-8.673-6.628-19.473-6.628-32.565 0-13.091 2.21-24.301 6.628-33.383 4.419-9.082 10.311-15.955 17.839-20.7 7.528-4.746 15.874-7.037 25.039-7.037 7.037 0 12.846 1.145 17.347 3.518 4.582 2.373 8.182 5.236 10.883 8.51 2.7 3.272 4.746 6.382 6.137 9.327h1.554v-19.8h27.821v121.749c0 10.228-2.454 18.737-7.364 25.447-4.91 6.709-11.538 11.7-20.048 15.055-8.509 3.355-18.165 4.991-28.884 4.991Zm.245-71.266c5.974 0 11.047-1.473 15.302-4.337 4.173-2.945 7.446-7.118 9.573-12.519 2.21-5.482 3.274-12.027 3.274-19.637 0-7.609-1.064-14.155-3.274-19.8-2.127-5.646-5.318-10.064-9.491-13.255-4.174-3.11-9.329-4.746-15.384-4.746s-11.537 1.636-15.792 4.91c-4.173 3.272-7.365 7.772-9.492 13.418-2.128 5.727-3.191 12.191-3.191 19.392 0 7.2 1.063 13.745 3.273 19.228 2.127 5.482 5.318 9.736 9.573 12.764 4.174 3.027 9.41 4.582 15.629 4.582Zm141.56-26.51V71.839h28.23v119.786h-27.412v-21.273h-1.227c-2.7 6.709-7.119 12.191-13.338 16.446-6.137 4.255-13.747 6.382-22.748 6.382-7.855 0-14.81-1.718-20.783-5.237-5.974-3.518-10.72-8.591-14.075-15.382-3.355-6.709-5.073-14.891-5.073-24.464V71.839h28.312v71.921c0 7.609 2.046 13.664 6.219 18.083 4.173 4.5 9.655 6.709 16.365 6.709 4.173 0 8.183-.982 12.111-3.028 3.927-2.045 7.118-5.072 9.655-9.082 2.537-4.091 3.764-9.164 3.764-15.218Zm65.707-109.395v159.796h-28.23V31.828h28.23Zm44.841 162.169c-7.61 0-14.402-1.391-20.457-4.091-6.055-2.7-10.883-6.791-14.32-12.109-3.518-5.319-5.237-11.946-5.237-19.801 0-6.791 1.228-12.355 3.765-16.773 2.536-4.419 5.891-7.937 10.228-10.637 4.337-2.618 9.164-4.664 14.647-6.055 5.4-1.391 11.046-2.373 16.856-3.027 7.037-.737 12.683-1.391 17.102-1.964 4.337-.573 7.528-1.555 9.574-2.782 1.963-1.309 3.027-3.273 3.027-5.973v-.491c0-5.891-1.718-10.391-5.237-13.664-3.518-3.191-8.51-4.828-15.056-4.828-6.955 0-12.356 1.473-16.447 4.5-4.009 3.028-6.71 6.546-8.183 10.719l-26.348-3.764c2.046-7.282 5.483-13.336 10.31-18.328 4.746-4.909 10.638-8.59 17.511-11.045 6.955-2.455 14.565-3.682 22.912-3.682 5.809 0 11.537.654 17.265 2.045s10.965 3.6 15.711 6.71c4.746 3.109 8.51 7.282 11.455 12.6 2.864 5.318 4.337 11.946 4.337 19.883v80.184h-27.166v-16.446h-.9c-1.719 3.355-4.092 6.464-7.201 9.328-3.109 2.864-6.955 5.237-11.619 6.955-4.828 1.718-10.229 2.536-16.529 2.536Zm7.364-20.701c5.646 0 10.556-1.145 14.729-3.354 4.173-2.291 7.364-5.237 9.655-9.001 2.292-3.763 3.355-7.854 3.355-12.273v-14.155c-.9.737-2.373 1.391-4.5 2.046-2.128.654-4.419 1.145-7.037 1.636-2.619.491-5.155.9-7.692 1.227-2.537.328-4.746.655-6.628.901-4.173.572-8.019 1.472-11.292 2.781-3.355 1.31-5.973 3.11-7.855 5.401-1.964 2.291-2.864 5.318-2.864 8.918 0 5.237 1.882 9.164 5.728 11.782 3.682 2.782 8.51 4.091 14.401 4.091Zm64.643 18.328V71.839h27.412v19.965h1.227c2.21-6.955 5.974-12.274 11.292-16.038 5.319-3.763 11.456-5.645 18.329-5.645 1.555 0 3.355.082 5.237.163 1.964.164 3.601.328 4.91.573v25.938c-1.227-.41-3.109-.819-5.646-1.146a58.814 58.814 0 0 0-7.446-.49c-5.155 0-9.738 1.145-13.829 3.354-4.091 2.209-7.282 5.236-9.655 9.164-2.373 3.927-3.519 8.427-3.519 13.5v70.448h-28.312ZM222.077 39.192l-8.019 125.923L137.387 0l84.69 39.192Zm-53.105 162.825-57.933 33.056-57.934-33.056 11.783-28.556h92.301l11.783 28.556ZM111.039 62.675l30.357 73.803H80.681l30.358-73.803ZM7.937 165.115 0 39.192 84.69 0 7.937 165.115Z"
-          />
-          <path
-            fill="url(#c)"
-            d="M388.676 191.625h30.849L363.31 31.828h-35.758l-56.215 159.797h30.848l13.174-39.356h60.061l13.256 39.356Zm-65.461-62.675 21.602-64.311h1.227l21.602 64.311h-44.431Zm126.831-7.527v70.202h-28.23V71.839h27.002v20.374h1.392c2.782-6.71 7.2-12.028 13.255-15.956 6.056-3.927 13.584-5.89 22.503-5.89 8.264 0 15.465 1.8 21.684 5.318 6.137 3.518 10.964 8.673 14.319 15.382 3.437 6.71 5.074 14.81 4.992 24.383v76.175h-28.23v-71.92c0-8.019-2.046-14.237-6.219-18.819-4.173-4.5-9.819-6.791-17.102-6.791-4.91 0-9.328 1.063-13.174 3.272-3.846 2.128-6.792 5.237-9.001 9.328-2.046 4.009-3.191 8.918-3.191 14.728ZM589.233 239c-10.147 0-18.82-1.391-26.103-4.091-7.282-2.7-13.092-6.382-17.511-10.964-4.418-4.582-7.528-9.655-9.164-15.219l25.448-6.136c1.145 2.372 2.782 4.663 4.991 6.954 2.209 2.291 5.155 4.255 8.837 5.81 3.683 1.554 8.428 2.291 14.074 2.291 8.019 0 14.647-1.964 19.884-5.81 5.237-3.845 7.856-10.227 7.856-19.064v-22.665h-1.391c-1.473 2.946-3.601 5.892-6.383 9.001-2.782 3.109-6.464 5.645-10.965 7.691-4.582 2.046-10.228 3.109-17.101 3.109-9.165 0-17.511-2.209-25.039-6.545-7.446-4.337-13.42-10.883-17.757-19.474-4.418-8.673-6.628-19.473-6.628-32.565 0-13.091 2.21-24.301 6.628-33.383 4.419-9.082 10.311-15.955 17.839-20.7 7.528-4.746 15.874-7.037 25.039-7.037 7.037 0 12.846 1.145 17.347 3.518 4.582 2.373 8.182 5.236 10.883 8.51 2.7 3.272 4.746 6.382 6.137 9.327h1.554v-19.8h27.821v121.749c0 10.228-2.454 18.737-7.364 25.447-4.91 6.709-11.538 11.7-20.048 15.055-8.509 3.355-18.165 4.991-28.884 4.991Zm.245-71.266c5.974 0 11.047-1.473 15.302-4.337 4.173-2.945 7.446-7.118 9.573-12.519 2.21-5.482 3.274-12.027 3.274-19.637 0-7.609-1.064-14.155-3.274-19.8-2.127-5.646-5.318-10.064-9.491-13.255-4.174-3.11-9.329-4.746-15.384-4.746s-11.537 1.636-15.792 4.91c-4.173 3.272-7.365 7.772-9.492 13.418-2.128 5.727-3.191 12.191-3.191 19.392 0 7.2 1.063 13.745 3.273 19.228 2.127 5.482 5.318 9.736 9.573 12.764 4.174 3.027 9.41 4.582 15.629 4.582Zm141.56-26.51V71.839h28.23v119.786h-27.412v-21.273h-1.227c-2.7 6.709-7.119 12.191-13.338 16.446-6.137 4.255-13.747 6.382-22.748 6.382-7.855 0-14.81-1.718-20.783-5.237-5.974-3.518-10.72-8.591-14.075-15.382-3.355-6.709-5.073-14.891-5.073-24.464V71.839h28.312v71.921c0 7.609 2.046 13.664 6.219 18.083 4.173 4.5 9.655 6.709 16.365 6.709 4.173 0 8.183-.982 12.111-3.028 3.927-2.045 7.118-5.072 9.655-9.082 2.537-4.091 3.764-9.164 3.764-15.218Zm65.707-109.395v159.796h-28.23V31.828h28.23Zm44.841 162.169c-7.61 0-14.402-1.391-20.457-4.091-6.055-2.7-10.883-6.791-14.32-12.109-3.518-5.319-5.237-11.946-5.237-19.801 0-6.791 1.228-12.355 3.765-16.773 2.536-4.419 5.891-7.937 10.228-10.637 4.337-2.618 9.164-4.664 14.647-6.055 5.4-1.391 11.046-2.373 16.856-3.027 7.037-.737 12.683-1.391 17.102-1.964 4.337-.573 7.528-1.555 9.574-2.782 1.963-1.309 3.027-3.273 3.027-5.973v-.491c0-5.891-1.718-10.391-5.237-13.664-3.518-3.191-8.51-4.828-15.056-4.828-6.955 0-12.356 1.473-16.447 4.5-4.009 3.028-6.71 6.546-8.183 10.719l-26.348-3.764c2.046-7.282 5.483-13.336 10.31-18.328 4.746-4.909 10.638-8.59 17.511-11.045 6.955-2.455 14.565-3.682 22.912-3.682 5.809 0 11.537.654 17.265 2.045s10.965 3.6 15.711 6.71c4.746 3.109 8.51 7.282 11.455 12.6 2.864 5.318 4.337 11.946 4.337 19.883v80.184h-27.166v-16.446h-.9c-1.719 3.355-4.092 6.464-7.201 9.328-3.109 2.864-6.955 5.237-11.619 6.955-4.828 1.718-10.229 2.536-16.529 2.536Zm7.364-20.701c5.646 0 10.556-1.145 14.729-3.354 4.173-2.291 7.364-5.237 9.655-9.001 2.292-3.763 3.355-7.854 3.355-12.273v-14.155c-.9.737-2.373 1.391-4.5 2.046-2.128.654-4.419 1.145-7.037 1.636-2.619.491-5.155.9-7.692 1.227-2.537.328-4.746.655-6.628.901-4.173.572-8.019 1.472-11.292 2.781-3.355 1.31-5.973 3.11-7.855 5.401-1.964 2.291-2.864 5.318-2.864 8.918 0 5.237 1.882 9.164 5.728 11.782 3.682 2.782 8.51 4.091 14.401 4.091Zm64.643 18.328V71.839h27.412v19.965h1.227c2.21-6.955 5.974-12.274 11.292-16.038 5.319-3.763 11.456-5.645 18.329-5.645 1.555 0 3.355.082 5.237.163 1.964.164 3.601.328 4.91.573v25.938c-1.227-.41-3.109-.819-5.646-1.146a58.814 58.814 0 0 0-7.446-.49c-5.155 0-9.738 1.145-13.829 3.354-4.091 2.209-7.282 5.236-9.655 9.164-2.373 3.927-3.519 8.427-3.519 13.5v70.448h-28.312ZM222.077 39.192l-8.019 125.923L137.387 0l84.69 39.192Zm-53.105 162.825-57.933 33.056-57.934-33.056 11.783-28.556h92.301l11.783 28.556ZM111.039 62.675l30.357 73.803H80.681l30.358-73.803ZM7.937 165.115 0 39.192 84.69 0 7.937 165.115Z"
-          />
-        </g>
-        <defs>
-          <radialGradient
-            id="c"
-            cx="0"
-            cy="0"
-            r="1"
-            gradientTransform="rotate(118.122 171.182 60.81) scale(205.794)"
-            gradientUnits="userSpaceOnUse"
-          >
-            <stop stop-color="#FF41F8" />
-            <stop offset=".707" stop-color="#FF41F8" stop-opacity=".5" />
-            <stop offset="1" stop-color="#FF41F8" stop-opacity="0" />
-          </radialGradient>
-          <linearGradient
-            id="b"
-            x1="0"
-            x2="982"
-            y1="192"
-            y2="192"
-            gradientUnits="userSpaceOnUse"
-          >
-            <stop stop-color="#F0060B" />
-            <stop offset="0" stop-color="#F0070C" />
-            <stop offset=".526" stop-color="#CC26D5" />
-            <stop offset="1" stop-color="#7702FF" />
-          </linearGradient>
-          <clipPath id="a"><path fill="#fff" d="M0 0h982v239H0z" /></clipPath>
-        </defs>
-      </svg>
-      <h1>Hello, {{ title() }}</h1>
-      <p>Congratulations! Your app is running. 🎉</p>
-    </div>
-    <div class="divider" role="separator" aria-label="Divider"></div>
-    <div class="right-side">
-      <div class="pill-group">
-        @for (item of [
-          { title: 'Explore the Docs', link: 'https://angular.dev' },
-          { title: 'Learn with Tutorials', link: 'https://angular.dev/tutorials' },
-          { title: 'Prompt and best practices for AI', link: 'https://angular.dev/ai/develop-with-ai'},
-          { title: 'CLI Docs', link: 'https://angular.dev/tools/cli' },
-          { title: 'Angular Language Service', link: 'https://angular.dev/tools/language-service' },
-          { title: 'Angular DevTools', link: 'https://angular.dev/tools/devtools' },
-        ]; track item.title) {
-          <a
-            class="pill"
-            [href]="item.link"
-            target="_blank"
-            rel="noopener"
-          >
-            <span>{{ item.title }}</span>
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              height="14"
-              viewBox="0 -960 960 960"
-              width="14"
-              fill="currentColor"
-            >
-              <path
-                d="M200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h280v80H200v560h560v-280h80v280q0 33-23.5 56.5T760-120H200Zm188-212-56-56 372-372H560v-80h280v280h-80v-144L388-332Z"
-              />
+        <div class="absolute -right-36 -top-32 h-[440px] w-[440px] rounded-full border border-white/10"></div>
+        <div class="absolute -right-20 -top-16 h-[310px] w-[310px] rounded-full border border-white/10"></div>
+        <div class="absolute -bottom-48 -left-36 h-[480px] w-[480px] rounded-full bg-[#2c5a45]/60 blur-[2px]"></div>
+
+        <a class="relative z-10 flex w-fit items-center gap-3" href="/" aria-label="teaH início">
+          <span class="grid h-11 w-11 place-items-center rounded-2xl bg-[#d6e7c7] text-[#173b30]">
+            <svg aria-hidden="true" class="h-6 w-6" viewBox="0 0 24 24" fill="none">
+              <path d="M5 19c0-7.18 4.82-12 12-14-2 7.18-6.82 12-14 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M5 19c2.4-3.1 4.8-5.3 8-7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
             </svg>
+          </span>
+          <span class="text-2xl font-semibold tracking-tight">teaH<span class="text-[#b8d5a5]">.</span></span>
+        </a>
+
+        <div class="relative z-10 max-w-xl py-12">
+          <div class="mb-6 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-medium tracking-wide text-[#d3e2d5]">
+            <span class="h-1.5 w-1.5 rounded-full bg-[#b8d5a5]"></span>
+            UM ESPAÇO FEITO PARA APRENDER
+          </div>
+          <h1 class="max-w-lg text-5xl font-medium leading-[1.12] tracking-[-0.04em] xl:text-[3.6rem]">
+            Aprender fica melhor quando você
+            <span class="font-serif italic text-[#c8dfb8]">tem apoio.</span>
+          </h1>
+          <p class="mt-6 max-w-md text-base leading-7 text-[#cfdbd0]">
+            Acesse sua conta e tenha tudo o que precisa para seguir em frente, no seu ritmo.
+          </p>
+          <div class="mt-12 flex items-center gap-4">
+            <div class="flex -space-x-2">
+              <span class="grid h-9 w-9 place-items-center rounded-full border-2 border-[#173b30] bg-[#e7c8a9] text-xs font-semibold text-[#573e2f]">M</span>
+              <span class="grid h-9 w-9 place-items-center rounded-full border-2 border-[#173b30] bg-[#d6e7c7] text-xs font-semibold text-[#35513d]">A</span>
+              <span class="grid h-9 w-9 place-items-center rounded-full border-2 border-[#173b30] bg-[#d8c8ed] text-xs font-semibold text-[#514068]">L</span>
+            </div>
+            <p class="text-sm text-[#cfdbd0]">Um passo de cada vez. <span class="text-white">Você consegue.</span></p>
+          </div>
+        </div>
+
+        <div class="relative z-10 flex items-center justify-between border-t border-white/15 pt-5 text-xs text-[#b8c9bc]">
+          <span>Seu espaço de aprendizagem</span>
+          <span>© 2026 teaH</span>
+        </div>
+      </aside>
+
+      <section class="flex min-h-[calc(100vh-1.5rem)] flex-col sm:min-h-[calc(100vh-3rem)]">
+        <header class="flex items-center justify-between px-5 pt-5 sm:px-8 sm:pt-8 lg:justify-end lg:px-12">
+          <a class="flex items-center gap-2.5 lg:hidden" href="/" aria-label="teaH início">
+            <span class="grid h-9 w-9 place-items-center rounded-xl bg-[#eaf1e4] text-[#28533e]">
+              <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none">
+                <path d="M5 19c0-7.18 4.82-12 12-14-2 7.18-6.82 12-14 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M5 19c2.4-3.1 4.8-5.3 8-7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+              </svg>
+            </span>
+            <span class="text-xl font-semibold tracking-tight">teaH<span class="text-[#70936e]">.</span></span>
           </a>
-        }
-      </div>
-      <div class="social-links">
-        <a
-          href="https://github.com/angular/angular"
-          aria-label="Github"
-          target="_blank"
-          rel="noopener"
-        >
-          <svg
-            width="25"
-            height="24"
-            viewBox="0 0 25 24"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-            alt="Github"
-          >
-            <path
-              d="M12.3047 0C5.50634 0 0 5.50942 0 12.3047C0 17.7423 3.52529 22.3535 8.41332 23.9787C9.02856 24.0946 9.25414 23.7142 9.25414 23.3871C9.25414 23.0949 9.24389 22.3207 9.23876 21.2953C5.81601 22.0377 5.09414 19.6444 5.09414 19.6444C4.53427 18.2243 3.72524 17.8449 3.72524 17.8449C2.61064 17.082 3.81137 17.0973 3.81137 17.0973C5.04697 17.1835 5.69604 18.3647 5.69604 18.3647C6.79321 20.2463 8.57636 19.7029 9.27978 19.3881C9.39052 18.5924 9.70736 18.0499 10.0591 17.7423C7.32641 17.4347 4.45429 16.3765 4.45429 11.6618C4.45429 10.3185 4.9311 9.22133 5.72065 8.36C5.58222 8.04931 5.16694 6.79833 5.82831 5.10337C5.82831 5.10337 6.85883 4.77319 9.2121 6.36459C10.1965 6.09082 11.2424 5.95546 12.2883 5.94931C13.3342 5.95546 14.3801 6.09082 15.3644 6.36459C17.7023 4.77319 18.7328 5.10337 18.7328 5.10337C19.3942 6.79833 18.9789 8.04931 18.8559 8.36C19.6403 9.22133 20.1171 10.3185 20.1171 11.6618C20.1171 16.3888 17.2409 17.4296 14.5031 17.7321C14.9338 18.1012 15.3337 18.8559 15.3337 20.0084C15.3337 21.6552 15.3183 22.978 15.3183 23.3779C15.3183 23.7009 15.5336 24.0854 16.1642 23.9623C21.0871 22.3484 24.6094 17.7341 24.6094 12.3047C24.6094 5.50942 19.0999 0 12.3047 0Z"
-            />
-          </svg>
-        </a>
-        <a
-          href="https://x.com/angular"
-          aria-label="X"
-          target="_blank"
-          rel="noopener"
-        >
-          <svg
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-            alt="X"
-          >
-            <path
-              d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"
-            />
-          </svg>
-        </a>
-        <a
-          href="https://www.youtube.com/channel/UCbn1OgGei-DV7aSRo_HaAiw"
-          aria-label="Youtube"
-          target="_blank"
-          rel="noopener"
-        >
-          <svg
-            width="29"
-            height="20"
-            viewBox="0 0 29 20"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-            alt="Youtube"
-          >
-            <path
-              fill-rule="evenodd"
-              clip-rule="evenodd"
-              d="M27.4896 1.52422C27.9301 1.96749 28.2463 2.51866 28.4068 3.12258C29.0004 5.35161 29.0004 10 29.0004 10C29.0004 10 29.0004 14.6484 28.4068 16.8774C28.2463 17.4813 27.9301 18.0325 27.4896 18.4758C27.0492 18.9191 26.5 19.2389 25.8972 19.4032C23.6778 20 14.8068 20 14.8068 20C14.8068 20 5.93586 20 3.71651 19.4032C3.11363 19.2389 2.56449 18.9191 2.12405 18.4758C1.68361 18.0325 1.36732 17.4813 1.20683 16.8774C0.613281 14.6484 0.613281 10 0.613281 10C0.613281 10 0.613281 5.35161 1.20683 3.12258C1.36732 2.51866 1.68361 1.96749 2.12405 1.52422C2.56449 1.08095 3.11363 0.76113 3.71651 0.596774C5.93586 0 14.8068 0 14.8068 0C14.8068 0 23.6778 0 25.8972 0.596774C26.5 0.76113 27.0492 1.08095 27.4896 1.52422ZM19.3229 10L11.9036 5.77905V14.221L19.3229 10Z"
-            />
-          </svg>
-        </a>
-      </div>
+          <p class="text-sm text-[#747d76]">
+            {{ registerMode ? 'Já tem uma conta?' : 'Novo por aqui?' }}
+            <button type="button" class="ml-1 font-semibold text-[#28533e] hover:text-[#173b30]" (click)="toggleRegister()">
+              {{ registerMode ? 'Entrar' : 'Criar conta' }}
+            </button>
+          </p>
+        </header>
+
+        <div class="flex flex-1 items-center justify-center px-5 py-10 sm:px-10 lg:px-12">
+          <div class="w-full max-w-[410px]">
+            <div class="mb-8">
+              <p class="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-[#65816b]">
+                {{ registerMode ? 'Comece por aqui' : 'Bem-vindo de volta' }}
+              </p>
+              <h2 class="text-[2.4rem] font-semibold leading-tight tracking-[-0.045em] text-[#1d2b24]">
+                {{ registerMode ? 'Crie sua conta' : 'Entre na sua conta' }}
+              </h2>
+              <p class="mt-2 text-[15px] leading-6 text-[#7b847d]">
+                {{ registerMode ? 'Preencha seus dados para fazer parte.' : 'Que bom ter você de volta. Vamos continuar?' }}
+              </p>
+            </div>
+
+            @if (error()) {
+              <div class="mb-5 rounded-xl border border-[#f0d1cb] bg-[#fff5f2] px-4 py-3 text-sm leading-5 text-[#9b3d2e]" role="alert" aria-live="polite">{{ error() }}</div>
+            }
+            @if (message()) {
+              <div class="mb-5 rounded-xl border border-[#c9dfcb] bg-[#f0f7ef] px-4 py-3 text-sm leading-5 text-[#28533e]" role="status" aria-live="polite">{{ message() }}</div>
+            }
+
+            <form (ngSubmit)="authenticate()" class="space-y-5" novalidate>
+              @if (registerMode) {
+                <div>
+                  <label for="name" class="mb-2 block text-sm font-medium text-[#36443b]">Nome completo</label>
+                  <input id="name" name="name" type="text" [(ngModel)]="name" required maxlength="100" autocomplete="name" placeholder="Como podemos te chamar?" class="w-full rounded-xl border border-[#dfe5df] bg-white px-4 py-3.5 text-[15px] text-[#1d2b24] outline-none transition placeholder:text-[#a0a9a2] focus:border-[#63846a] focus:ring-4 focus:ring-[#63846a]/10" [disabled]="busy()" />
+                </div>
+              }
+
+              <div>
+                <label for="email" class="mb-2 block text-sm font-medium text-[#36443b]">E-mail</label>
+                <div class="relative">
+                  <svg aria-hidden="true" class="pointer-events-none absolute left-4 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-[#89958b]" viewBox="0 0 24 24" fill="none">
+                    <rect x="3" y="5" width="18" height="14" rx="3" stroke="currentColor" stroke-width="1.6" />
+                    <path d="m4 7 8 6 8-6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                  <input id="email" name="email" type="email" [(ngModel)]="email" required autocomplete="email" placeholder="voce@exemplo.com" class="w-full rounded-xl border border-[#dfe5df] bg-white py-3.5 pl-11 pr-4 text-[15px] text-[#1d2b24] outline-none transition placeholder:text-[#a0a9a2] focus:border-[#63846a] focus:ring-4 focus:ring-[#63846a]/10" [disabled]="busy()" />
+                </div>
+              </div>
+
+              <div>
+                <label for="password" class="mb-2 block text-sm font-medium text-[#36443b]">Senha</label>
+                <div class="relative">
+                  <svg aria-hidden="true" class="pointer-events-none absolute left-4 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-[#89958b]" viewBox="0 0 24 24" fill="none">
+                    <rect x="4" y="10" width="16" height="11" rx="2.5" stroke="currentColor" stroke-width="1.6" />
+                    <path d="M8 10V7a4 4 0 1 1 8 0v3m-4 4v3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                  </svg>
+                  <input id="password" name="password" [type]="showPassword ? 'text' : 'password'" [(ngModel)]="password" required [minlength]="registerMode ? 6 : 1" maxlength="128" [autocomplete]="registerMode ? 'new-password' : 'current-password'" placeholder="Digite sua senha" class="w-full rounded-xl border border-[#dfe5df] bg-white py-3.5 pl-11 pr-16 text-[15px] text-[#1d2b24] outline-none transition placeholder:text-[#a0a9a2] focus:border-[#63846a] focus:ring-4 focus:ring-[#63846a]/10" [disabled]="busy()" />
+                  <button type="button" class="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-semibold text-[#65816b] hover:text-[#173b30]" (click)="showPassword = !showPassword" [disabled]="busy()">
+                    {{ showPassword ? 'Ocultar' : 'Mostrar' }}
+                  </button>
+                </div>
+              </div>
+
+              <button type="submit" [disabled]="busy()" class="flex w-full items-center justify-center gap-2 rounded-xl bg-[#28533e] px-5 py-3.5 text-sm font-semibold text-white shadow-[0_6px_14px_rgba(40,83,62,0.18)] transition hover:bg-[#1d4533] focus:outline-none focus:ring-4 focus:ring-[#63846a]/25 disabled:cursor-wait disabled:opacity-65">
+                {{ busy() ? (registerMode ? 'Criando sua conta...' : 'Entrando...') : (registerMode ? 'Criar minha conta' : 'Entrar') }}
+                @if (!busy()) {
+                  <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none">
+                    <path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                }
+              </button>
+            </form>
+
+            <p class="mt-8 text-center text-xs leading-5 text-[#929a93]">
+              Ao continuar, você concorda com nossos
+              <span class="font-medium text-[#65816b]">Termos de uso</span>
+              e
+              <span class="font-medium text-[#65816b]">Política de privacidade</span>.
+            </p>
+          </div>
+        </div>
+
+        <footer class="px-5 pb-5 text-center text-xs text-[#9aa19b] sm:px-8 sm:pb-7 lg:px-12 lg:text-right">
+          Feito para apoiar a sua jornada.
+        </footer>
+      </section>
     </div>
-  </div>
-</main>
+  </main>
+} @else {
+  @if (session.user(); as user) {
+  <main class="min-h-screen bg-[#f5f6f2] px-4 py-5 text-[#18241f] sm:px-7 sm:py-8">
+    <div class="mx-auto max-w-6xl">
+      <header class="mb-8 flex items-center justify-between gap-4">
+        <a class="flex items-center gap-3" href="/" aria-label="teaH início">
+          <span class="grid h-11 w-11 place-items-center rounded-2xl bg-[#28533e] text-[#e2efd9]">
+            <svg aria-hidden="true" class="h-6 w-6" viewBox="0 0 24 24" fill="none">
+              <path d="M5 19c0-7.18 4.82-12 12-14-2 7.18-6.82 12-14 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M5 19c2.4-3.1 4.8-5.3 8-7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+            </svg>
+          </span>
+          <span class="text-2xl font-semibold tracking-tight">teaH<span class="text-[#70936e]">.</span></span>
+        </a>
+        <div class="flex items-center gap-3">
+          <span class="hidden text-sm text-[#747d76] sm:inline">{{ user.name }}</span>
+          <button type="button" class="rounded-xl border border-[#dfe5df] bg-white px-4 py-2.5 text-sm font-semibold text-[#526258] transition hover:border-[#9eb5a1] hover:text-[#28533e] disabled:opacity-60" (click)="logout()" [disabled]="busy()">
+            {{ busy() ? 'Saindo...' : 'Sair' }}
+          </button>
+        </div>
+      </header>
 
-<!-- * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * -->
-<!-- * * * * * * * * * * * The content above * * * * * * * * * * * * -->
-<!-- * * * * * * * * * * is only a placeholder * * * * * * * * * * * -->
-<!-- * * * * * * * * * * and can be replaced.  * * * * * * * * * * * -->
-<!-- * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * -->
-<!-- * * * * * * * * * * End of Placeholder  * * * * * * * * * * * * -->
-<!-- * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * -->
+      @if (error()) {
+        <div class="mb-6 rounded-xl border border-[#f0d1cb] bg-[#fff5f2] px-4 py-3 text-sm leading-5 text-[#9b3d2e]" role="alert">{{ error() }}</div>
+      }
+      @if (message()) {
+        <div class="mb-6 rounded-xl border border-[#c9dfcb] bg-[#f0f7ef] px-4 py-3 text-sm leading-5 text-[#28533e]" role="status">{{ message() }}</div>
+      }
 
+      @if (user.role === 'ALUNO') {
+        <section>
+          <div class="mb-7">
+            <p class="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#65816b]">Área do aluno</p>
+            <h1 class="text-3xl font-semibold tracking-tight text-[#1d2b24] sm:text-4xl">Seus chamados</h1>
+            <p class="mt-2 text-sm leading-6 text-[#747d76]">Converse com um professor e acompanhe cada etapa do atendimento.</p>
+          </div>
 
-<router-outlet />
+          <div class="grid gap-6 lg:grid-cols-[0.88fr_1.12fr]">
+            <section class="h-fit rounded-2xl border border-[#e5e9e3] bg-white p-5 shadow-sm sm:p-7">
+              <div class="mb-6">
+                <span class="mb-3 grid h-10 w-10 place-items-center rounded-xl bg-[#edf4e9] text-[#416849]">
+                  <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none">
+                    <path d="M7 10h10M7 14h6m-8 6 2.2-3.3A8 8 0 1 1 20 14.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </span>
+                <h2 class="text-xl font-semibold text-[#1d2b24]">Novo chamado</h2>
+                <p class="mt-1 text-sm leading-5 text-[#7b847d]">Escolha um professor e explique como podemos ajudar.</p>
+              </div>
+
+              <form (ngSubmit)="sendTicket()" class="space-y-5">
+                <div>
+                  <label for="professor" class="mb-2 block text-sm font-medium text-[#36443b]">Professor</label>
+                  <select id="professor" name="professor" [(ngModel)]="selectedTeacherId" required class="w-full appearance-none rounded-xl border border-[#dfe5df] bg-white px-4 py-3.5 text-[15px] text-[#1d2b24] outline-none transition focus:border-[#63846a] focus:ring-4 focus:ring-[#63846a]/10" [disabled]="!teachers.length || busy()">
+                    <option value="" disabled>Selecione um professor</option>
+                    @for (teacher of teachers; track teacher.id) {
+                      <option [value]="teacher.id">{{ teacher.nome }}</option>
+                    }
+                  </select>
+                  @if (!teachers.length) {
+                    <p class="mt-1.5 text-xs text-[#7b847d]">Nenhum professor está disponível para seleção no momento.</p>
+                  }
+                </div>
+
+                <div>
+                  <div class="mb-2 flex items-center justify-between gap-2">
+                    <label for="ticket-text" class="block text-sm font-medium text-[#36443b]">Informações do chamado</label>
+                    <span class="text-xs text-[#929a93]">Até 2.000 caracteres</span>
+                  </div>
+                  <textarea id="ticket-text" name="ticketText" [(ngModel)]="ticketText" rows="6" maxlength="2000" placeholder="Descreva sua dúvida ou solicitação com o máximo de detalhes possível..." class="w-full resize-y rounded-xl border border-[#dfe5df] bg-white px-4 py-3.5 text-[15px] leading-6 text-[#1d2b24] outline-none transition placeholder:text-[#a0a9a2] focus:border-[#63846a] focus:ring-4 focus:ring-[#63846a]/10" [disabled]="busy()"></textarea>
+                  <div class="mt-1.5 flex justify-between gap-2">
+                    <span class="text-xs text-[#929a93]">{{ ticketText.length }}/2000</span>
+                  </div>
+                </div>
+
+                <label for="ticket-file" class="flex cursor-pointer items-center gap-3 rounded-xl border border-dashed border-[#dfe5df] bg-[#fafbf9] p-4 transition hover:border-[#9eb5a1]">
+                  <span class="grid h-10 w-10 place-items-center rounded-xl bg-[#edf4e9] text-[#416849]">＋</span>
+                  <span class="grid gap-1">
+                    <strong class="text-sm font-medium text-[#36443b]">{{ ticketFile?.name || 'Adicionar arquivo' }}</strong>
+                    <small class="text-xs text-[#929a93]">PDF ou TXT, até 5 MB</small>
+                  </span>
+                  <input id="ticket-file" type="file" accept=".pdf,.txt,application/pdf,text/plain" class="sr-only" (change)="onTicketFile($event)" [disabled]="busy()" />
+                </label>
+
+                <button type="submit" [disabled]="busy() || !teachers.length" class="flex w-full items-center justify-center gap-2 rounded-xl bg-[#28533e] px-5 py-3.5 text-sm font-semibold text-white shadow-[0_6px_14px_rgba(40,83,62,0.18)] transition hover:bg-[#1d4533] focus:outline-none focus:ring-4 focus:ring-[#63846a]/25 disabled:cursor-not-allowed disabled:opacity-60">
+                  {{ busy() ? 'Enviando...' : 'Enviar chamado' }}
+                  @if (!busy()) {
+                    <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none"><path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                  }
+                </button>
+              </form>
+            </section>
+
+            <section class="rounded-2xl border border-[#e5e9e3] bg-white p-5 shadow-sm sm:p-7">
+              <div class="mb-5 flex items-center justify-between gap-3">
+                <div>
+                  <h2 class="text-xl font-semibold text-[#1d2b24]">Histórico</h2>
+                  <p class="mt-1 text-sm text-[#7b847d]">Acompanhe seus chamados e as respostas recebidas.</p>
+                </div>
+                <span class="grid h-10 min-w-10 place-items-center rounded-xl bg-[#f0f4ee] px-3 text-sm font-semibold text-[#416849]">{{ studentTickets.length }}</span>
+              </div>
+
+              @if (studentTickets.length) {
+                <div class="space-y-3">
+                  @for (ticket of studentTickets; track ticket.mensagemId) {
+                    <article class="rounded-xl border border-[#edf0ec] p-4 sm:p-5">
+                      <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex flex-wrap items-center gap-2">
+                          <span class="rounded-full px-2.5 py-1 text-[11px] font-semibold" [class.bg-[#edf4e9]]="ticket.status === 'RESPONDIDO'" [class.text-[#416849]]="ticket.status === 'RESPONDIDO'" [class.bg-[#fbf8ee]]="ticket.status !== 'RESPONDIDO'" [class.text-[#8a713d]]="ticket.status !== 'RESPONDIDO'">{{ ticket.status === 'RESPONDIDO' ? 'Respondido' : 'Em análise' }}</span>
+                          <span class="text-xs text-[#7b847d]">Para {{ ticket.professorNome || 'seu professor' }}</span>
+                        </div>
+                        <time class="text-xs text-[#7b847d]">{{ ticket.criadoEm | date: 'd MMM, y' }}</time>
+                      </div>
+                      <p class="mt-4 whitespace-pre-wrap text-sm leading-6 text-[#59665d]">{{ ticket.texto }}</p>
+                      @if (ticket.resposta) {
+                        <div class="mt-4 rounded-xl bg-[#f4f7f1] p-4">
+                          <p class="mb-2 text-xs font-semibold uppercase tracking-wide text-[#65816b]">Resposta do professor</p>
+                          <p class="whitespace-pre-wrap text-sm leading-6 text-[#36443b]">{{ ticket.resposta }}</p>
+                        </div>
+                      }
+                    </article>
+                  }
+                </div>
+              } @else {
+                <div class="grid min-h-56 place-items-center rounded-xl border border-dashed border-[#dfe5df] px-6 text-center">
+                  <div>
+                    <span class="mx-auto mb-3 grid h-11 w-11 place-items-center rounded-full bg-[#f0f4ee] text-[#65816b]">
+                      <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none"><path d="M7 10h10M7 14h6m-8 6 2.2-3.3A8 8 0 1 1 20 14.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                    </span>
+                    <p class="font-medium text-[#526258]">Você ainda não enviou chamados.</p>
+                    <p class="mt-1 text-sm text-[#929a93]">O histórico será exibido aqui.</p>
+                  </div>
+                </div>
+              }
+            </section>
+          </div>
+        </section>
+      } @else {
+        <section>
+          <div class="mb-7">
+            <p class="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#65816b]">Área do professor</p>
+            <h1 class="text-3xl font-semibold tracking-tight text-[#1d2b24] sm:text-4xl">
+              {{ activeSection === 'chamados' ? 'Chamados para revisar' : 'Materiais de apoio' }}
+            </h1>
+            <p class="mt-2 text-sm leading-6 text-[#747d76]">
+              {{ activeSection === 'chamados' ? 'Confira cada solicitação e revise a sugestão antes de responder.' : 'Gerencie seus materiais e use-os como contexto para as sugestões.' }}
+            </p>
+          </div>
+
+          <div class="mb-6 flex flex-wrap items-center gap-2 border-b border-[#e3e8e1]">
+            <button type="button" class="border-b-2 px-4 py-3 text-sm font-semibold transition" [class.border-[#28533e]]="activeSection === 'chamados'" [class.text-[#28533e]]="activeSection === 'chamados'" [class.border-transparent]="activeSection !== 'chamados'" [class.text-[#7b847d]]="activeSection !== 'chamados'" (click)="switchTeacherSection('chamados')">
+              Chamados <span class="ml-1 rounded-full bg-[#f0f4ee] px-2 py-0.5 text-xs">{{ pendingTickets.length }}</span>
+            </button>
+            <button type="button" class="border-b-2 px-4 py-3 text-sm font-semibold transition" [class.border-[#28533e]]="activeSection === 'materiais'" [class.text-[#28533e]]="activeSection === 'materiais'" [class.border-transparent]="activeSection !== 'materiais'" [class.text-[#7b847d]]="activeSection !== 'materiais'" (click)="switchTeacherSection('materiais')">Materiais de apoio</button>
+            <button type="button" class="ml-auto rounded-xl border border-[#dfe5df] bg-white px-4 py-2 text-sm font-semibold text-[#526258] transition hover:border-[#9eb5a1] hover:text-[#28533e] disabled:opacity-60" (click)="loadTeacherSection()" [disabled]="busy()">Atualizar</button>
+          </div>
+
+          @if (activeSection === 'chamados') {
+            @if (pendingTickets.length) {
+              <div class="space-y-5">
+                @for (ticket of pendingTickets; track ticket.mensagemId) {
+                  <article class="overflow-hidden rounded-2xl border border-[#e5e9e3] bg-white shadow-sm">
+                    <div class="p-5 sm:p-7">
+                      <div class="flex flex-wrap items-start justify-between gap-4">
+                        <div class="flex items-center gap-3">
+                          <span class="grid h-11 w-11 place-items-center rounded-full bg-[#eaf1e4] text-sm font-semibold text-[#416849]">{{ (ticket.alunoNome || 'A').charAt(0).toUpperCase() }}</span>
+                          <div>
+                            <p class="text-xs font-medium uppercase tracking-wide text-[#819087]">Chamado de</p>
+                            <h2 class="mt-0.5 font-semibold text-[#29382f]">{{ ticket.alunoNome || 'Aluno' }}</h2>
+                          </div>
+                        </div>
+                        <p class="text-xs text-[#7b847d]">{{ ticket.criadoEm | date: 'd MMM, y, HH:mm' }}</p>
+                      </div>
+
+                      <div class="mt-6 grid gap-5 lg:grid-cols-2">
+                        <div class="rounded-xl border border-[#edf0ec] p-4 sm:p-5">
+                          <p class="mb-2 text-xs font-semibold uppercase tracking-wide text-[#819087]">Informações do chamado</p>
+                          <p class="whitespace-pre-wrap text-sm leading-6 text-[#46544a]">{{ ticket.texto || 'Chamado enviado com anexo.' }}</p>
+                        </div>
+                        <div class="rounded-xl border border-[#dce9d8] bg-[#f6f9f3] p-4 sm:p-5">
+                          <p class="mb-2 text-xs font-semibold uppercase tracking-wide text-[#65816b]">Sugestão de resposta · revisar antes de enviar</p>
+                          <label class="sr-only" [for]="'draft-' + ticket.mensagemId">Modificar sugestão de resposta</label>
+                          <textarea [id]="'draft-' + ticket.mensagemId" [(ngModel)]="ticket.rascunho" [ngModelOptions]="{ standalone: true }" rows="5" maxlength="20000" class="w-full resize-y rounded-lg border border-[#d4dfd1] bg-white px-3 py-2.5 text-sm leading-6 text-[#36443b] outline-none focus:border-[#63846a] focus:ring-4 focus:ring-[#63846a]/10" [disabled]="busy()"></textarea>
+                        </div>
+                      </div>
+
+                      @if (ticket.fontes.length) {
+                        <details class="mt-5 rounded-xl bg-[#f8f9f7] p-4 sm:p-5">
+                          <summary class="cursor-pointer text-xs font-semibold uppercase tracking-wide text-[#65816b]">Informações de contexto ({{ ticket.fontes.length }})</summary>
+                          <ul class="mt-4 grid gap-3 md:grid-cols-2">
+                            @for (source of ticket.fontes; track source.trechoDocumentoId) {
+                              <li class="rounded-lg border border-[#e8ece7] bg-white p-3">
+                                <p class="text-xs font-semibold text-[#526258]">{{ source.documento }}</p>
+                                <p class="mt-1 whitespace-pre-wrap text-sm leading-5 text-[#7b847d]">{{ source.trecho }}</p>
+                              </li>
+                            }
+                          </ul>
+                        </details>
+                      }
+
+                      <div class="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#edf0ec] pt-4">
+                        <details class="text-sm text-[#526258]">
+                          <summary class="cursor-pointer font-semibold text-[#416849] hover:text-[#173b30]">Rejeitar sugestão</summary>
+                          <div class="mt-3 w-full rounded-xl border border-[#f0d9d3] bg-[#fff8f6] p-4 sm:min-w-[280px]">
+                            <label [for]="'reason-' + ticket.mensagemId" class="mb-2 block text-sm font-medium text-[#70493f]">Motivo da rejeição</label>
+                            <textarea [id]="'reason-' + ticket.mensagemId" #reason rows="3" maxlength="2000" placeholder="Informe por que a sugestão não atende ao chamado..." class="w-full resize-y rounded-lg border border-[#ead4ce] bg-white px-3 py-2.5 text-sm leading-6 text-[#493a36] outline-none focus:border-[#c77a68] focus:ring-4 focus:ring-[#c77a68]/10"></textarea>
+                            <button type="button" [disabled]="busy()" class="mt-3 rounded-lg bg-[#9b493a] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#843b2e] disabled:opacity-60" (click)="review(ticket, 'rejeitada', undefined, reason.value)">Confirmar rejeição</button>
+                          </div>
+                        </details>
+                        <div class="flex flex-wrap gap-2">
+                          <button type="button" [disabled]="busy()" class="rounded-lg border border-[#dfe5df] px-3.5 py-2.5 text-xs font-semibold text-[#526258] transition hover:bg-[#f8faf7] disabled:opacity-60" (click)="regenerateSuggestion(ticket)">{{ busy() ? 'Enviando...' : 'Reenviar sugestão' }}</button>
+                          <button type="button" [disabled]="busy()" class="rounded-lg border border-[#cbdcc7] px-3.5 py-2.5 text-xs font-semibold text-[#416849] transition hover:bg-[#f4f8f1] disabled:opacity-60" (click)="review(ticket, 'editada', ticket.rascunho)">Modificar</button>
+                          <button type="button" [disabled]="busy()" class="rounded-lg bg-[#28533e] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#1d4533] disabled:opacity-60" (click)="review(ticket, 'aceita')">Aceitar sugestão</button>
+                        </div>
+                      </div>
+                    </div>
+                  </article>
+                }
+              </div>
+            } @else {
+              <div class="grid min-h-64 place-items-center rounded-2xl border border-dashed border-[#dfe5df] bg-white px-6 text-center">
+                <div>
+                  <span class="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-full bg-[#edf4e9] text-[#416849]">
+                    <svg aria-hidden="true" class="h-6 w-6" viewBox="0 0 24 24" fill="none"><path d="m5 12 4 4L19 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                  </span>
+                  <p class="font-semibold text-[#36443b]">Tudo em dia</p>
+                  <p class="mt-1 text-sm text-[#7b847d]">Os novos chamados aparecerão aqui para revisão.</p>
+                </div>
+              </div>
+            }
+          } @else {
+            <section class="rounded-2xl border border-[#e5e9e3] bg-white p-5 shadow-sm sm:p-7">
+              <div class="mb-6">
+                <h2 class="text-xl font-semibold text-[#1d2b24]">Minha biblioteca</h2>
+                <p class="mt-1 text-sm leading-5 text-[#7b847d]">Materiais de referência para as sugestões de resposta.</p>
+              </div>
+              <div class="mb-6 flex flex-col gap-3 rounded-xl border border-dashed border-[#dfe5df] bg-[#fafbf9] p-4 sm:flex-row sm:items-center sm:justify-between">
+                <label for="material-file" class="flex cursor-pointer items-center gap-3">
+                  <span class="grid h-10 w-10 place-items-center rounded-xl bg-[#edf4e9] text-[#416849]">＋</span>
+                  <span class="grid gap-1">
+                    <strong class="text-sm font-medium text-[#36443b]">{{ materialFile?.name || 'Adicionar material' }}</strong>
+                    <small class="text-xs text-[#929a93]">PDF ou TXT, até 10 MB</small>
+                  </span>
+                  <input id="material-file" type="file" accept=".pdf,.txt,application/pdf,text/plain" class="sr-only" (change)="onMaterialFile($event)" [disabled]="busy()" />
+                </label>
+                <button type="button" [disabled]="busy() || !materialFile" class="rounded-xl bg-[#28533e] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#1d4533] disabled:opacity-60" (click)="uploadMaterial()">{{ busy() ? 'Processando...' : 'Adicionar à biblioteca' }}</button>
+              </div>
+              @if (materials.length) {
+                <div class="space-y-3">
+                  @for (material of materials; track material.id) {
+                    <article class="flex items-center gap-3 rounded-xl border border-[#edf0ec] p-4">
+                      <span class="grid h-10 w-10 place-items-center rounded-xl bg-[#f8eee9] text-xs font-bold text-[#9b493a]">PDF</span>
+                      <div class="min-w-0 flex-1">
+                        <p class="truncate text-sm font-semibold text-[#29382f]">{{ material.nome }}</p>
+                        <p class="mt-1 text-xs text-[#7b847d]">{{ material.escopo === 'privado' ? 'Seu material' : 'Compartilhado' }} · {{ material.quantidadeTrechos }} trechos</p>
+                      </div>
+                      @if (material.escopo === 'privado') {
+                        <button type="button" [disabled]="busy()" class="rounded-lg border border-[#ead4ce] px-3 py-2 text-xs font-semibold text-[#9b493a] transition hover:bg-[#fff8f6] disabled:opacity-60" (click)="deleteMaterial(material)">Remover</button>
+                      }
+                    </article>
+                  }
+                </div>
+              } @else {
+                <div class="grid min-h-48 place-items-center rounded-xl border border-dashed border-[#dfe5df] px-6 text-center">
+                  <div>
+                    <p class="font-medium text-[#526258]">Sua biblioteca está vazia.</p>
+                    <p class="mt-1 text-sm text-[#929a93]">Os materiais adicionados serão exibidos aqui.</p>
+                  </div>
+                </div>
+              }
+            </section>
+          }
+        </section>
+      }
+
+      <footer class="mt-10 border-t border-[#e3e8e1] pt-4 text-center text-xs text-[#9aa19b]">teaH · Apoio à aprendizagem</footer>
+    </div>
+  </main>
+  }
+}
