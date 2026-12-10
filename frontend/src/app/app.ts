@@ -33,6 +33,8 @@ export class App implements OnInit {
   readonly message = signal('');
   readonly error = signal('');
   readonly busy = signal(false);
+  readonly editingTicketIds = signal<ReadonlySet<string>>(new Set());
+  private readonly originalDrafts = new Map<string, string>();
   activeSection: TeacherSection = 'chamados';
 
   teachers: Professor[] = [];
@@ -222,6 +224,12 @@ export class App implements OnInit {
             : {}),
         }),
       );
+      this.editingTicketIds.update((ids) => {
+        const next = new Set(ids);
+        next.delete(ticket.mensagemId);
+        return next;
+      });
+      this.originalDrafts.delete(ticket.mensagemId);
       this.message.set(
         decision === 'rejeitada'
           ? 'Sugestão rejeitada. O chamado continua pendente para uma nova resposta.'
@@ -233,6 +241,22 @@ export class App implements OnInit {
     } finally {
       this.busy.set(false);
     }
+  }
+
+  startEditing(ticket: ChamadoPendente): void {
+    this.originalDrafts.set(ticket.mensagemId, ticket.rascunho);
+    this.editingTicketIds.update((ids) => new Set(ids).add(ticket.mensagemId));
+  }
+
+  cancelEditing(ticket: ChamadoPendente): void {
+    const originalDraft = this.originalDrafts.get(ticket.mensagemId);
+    if (originalDraft !== undefined) ticket.rascunho = originalDraft;
+    this.originalDrafts.delete(ticket.mensagemId);
+    this.editingTicketIds.update((ids) => {
+      const next = new Set(ids);
+      next.delete(ticket.mensagemId);
+      return next;
+    });
   }
 
   async regenerateSuggestion(ticket: ChamadoPendente): Promise<void> {

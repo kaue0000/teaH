@@ -4,7 +4,7 @@ import {
   provideHttpClientTesting,
 } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { API_URL } from './api.service';
+import { API_URL, ChamadoPendente } from './api.service';
 import { App } from './app';
 
 describe('App', () => {
@@ -55,5 +55,30 @@ describe('App', () => {
     expect(
       fixture.nativeElement.querySelector('[role="alert"]')?.textContent,
     ).toContain('E-mail ou senha inválidos.');
+  });
+
+  it('should edit locally and restore the suggestion when editing is canceled', () => {
+    const app = TestBed.createComponent(App).componentInstance;
+    const ticket: ChamadoPendente = {
+      mensagemId: 'message-1',
+      sugestaoId: 'suggestion-1',
+      texto: 'Preciso de ajuda com a atividade.',
+      rascunho: 'Confira o material da aula.',
+      criadoEm: '2026-12-08T12:00:00.000Z',
+      alunoNome: 'Aluno',
+      fontes: [],
+    };
+
+    app.startEditing(ticket);
+
+    expect(app.editingTicketIds().has(ticket.mensagemId)).toBe(true);
+    ticket.rascunho = 'Texto alterado.';
+    app.cancelEditing(ticket);
+
+    expect(ticket.rascunho).toBe('Confira o material da aula.');
+    expect(app.editingTicketIds().has(ticket.mensagemId)).toBe(false);
+    TestBed.inject(HttpTestingController).expectNone(
+      `${API_URL}/chamados/revisar-sugestao`,
+    );
   });
 });
