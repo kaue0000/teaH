@@ -174,6 +174,52 @@ describe('Feature 3 - sugestão de resposta', () => {
     );
   });
 
+  it('usa o RAG de horários para responder diretamente quando a fonte existe', async () => {
+    const professor: AuthenticatedProfessor = {
+      uid: 'professor-com-horarios',
+      email: 'professor@example.com',
+      nome: 'Professor',
+    };
+    const fontes: FonteRag[] = [
+      {
+        trechoDocumentoId: '31',
+        documento: 'Horários',
+        trecho:
+          'Atendimento a alunos: quinta-feira das 9h30 às 10h30; sexta-feira das 14h às 15h.',
+      },
+    ];
+    buscarContexto.mockResolvedValue(fontes);
+    gerar.mockResolvedValue({
+      resposta: resposta(
+        'Olá. Vejo que o atendimento a alunos ocorre na quinta-feira das 9h30 às 10h30 e na sexta-feira das 14h às 15h.',
+      ),
+      modelo: 'llama3.2:latest',
+    });
+
+    await expect(
+      service.sugerirResposta(
+        'Você dá aula quinta-feira? E na sexta-feira?',
+        undefined,
+        professor,
+      ),
+    ).resolves.toMatchObject({
+      rascunho:
+        'Olá. Vejo que o atendimento a alunos ocorre na quinta-feira das 9h30 às 10h30 e na sexta-feira das 14h às 15h.',
+      informacoesAdicionais: [],
+      fontes,
+    });
+
+    expect(gerar).toHaveBeenCalledTimes(1);
+    expect(gerar).toHaveBeenCalledWith(
+      expect.objectContaining({
+        mensagem: expect.stringMatching(
+          /Atendimento a alunos: quinta-feira das 9h30 às 10h30; sexta-feira das 14h às 15h/,
+        ),
+        format: 'json',
+      }),
+    );
+  });
+
   it('gera sugestão com imagem mesmo sem texto digitado', async () => {
     analisarArquivo.mockResolvedValue({
       resposta: resposta(
@@ -211,6 +257,24 @@ describe('Feature 3 - sugestão de resposta', () => {
     expect(analisarArquivo).not.toHaveBeenCalled();
   });
 
+  it('informa falta de fonte para consulta completa sobre horário sem inventar horários', async () => {
+    await expect(
+      service.sugerirResposta(
+        'Você dá aula quinta-feira? E na sexta-feira?',
+        undefined,
+        { uid: 'professor-sem-horarios', email: 'professor@example.com', nome: 'Professor' },
+      ),
+    ).resolves.toMatchObject({
+      rascunho:
+        'Olá. Entendo a dúvida sobre o horário das aulas. Não é possível confirmar essa informação pelo material disponível.',
+      informacoesAdicionais: [],
+      fontes: [],
+      modelo: 'validação-local',
+    });
+
+    expect(gerar).not.toHaveBeenCalled();
+  });
+
   it('pede o assunto sem consultar o modelo para mensagens curtas sem contexto', async () => {
     await expect(
       service.sugerirResposta('Este é meu chamado'),
@@ -241,6 +305,27 @@ describe('Feature 3 - sugestão de resposta', () => {
 
     await expect(
       service.sugerirResposta('Preciso de ajuda com meu cadastro.'),
+    ).resolves.toMatchObject({
+      rascunho: expect.stringContaining('descrever a dúvida ou a solicitação'),
+      informacoesAdicionais: ['Descrição da dúvida ou da solicitação'],
+    });
+    expect(gerar).toHaveBeenCalledTimes(2);
+  });
+
+  it('descarta caracteres corrompidos e usa o pedido fixo após persistirem', async () => {
+    const respostaCorrompida = resposta('Olá. Entendo a d‧a d‧vida sobre aulas.');
+    gerar
+      .mockResolvedValueOnce({
+        resposta: respostaCorrompida,
+        modelo: 'llama3.2:latest',
+      })
+      .mockResolvedValueOnce({
+        resposta: respostaCorrompida,
+        modelo: 'llama3.2:latest',
+      });
+
+    await expect(
+      service.sugerirResposta('Tenho dúvida sobre aulas.'),
     ).resolves.toMatchObject({
       rascunho: expect.stringContaining('descrever a dúvida ou a solicitação'),
       informacoesAdicionais: ['Descrição da dúvida ou da solicitação'],

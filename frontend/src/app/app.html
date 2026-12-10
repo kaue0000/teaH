@@ -327,7 +327,7 @@
                         <div class="rounded-xl border border-[#dce9d8] bg-[#f6f9f3] p-4 sm:p-5">
                           <p class="mb-2 text-xs font-semibold uppercase tracking-wide text-[#65816b]">Sugestão de resposta · revisar antes de enviar</p>
                           <label class="sr-only" [for]="'draft-' + ticket.mensagemId">Modificar sugestão de resposta</label>
-                          <textarea [id]="'draft-' + ticket.mensagemId" [(ngModel)]="ticket.rascunho" [ngModelOptions]="{ standalone: true }" rows="5" maxlength="20000" class="w-full resize-y rounded-lg border border-[#d4dfd1] bg-white px-3 py-2.5 text-sm leading-6 text-[#36443b] outline-none focus:border-[#63846a] focus:ring-4 focus:ring-[#63846a]/10" [disabled]="busy()"></textarea>
+                          <textarea [id]="'draft-' + ticket.mensagemId" [(ngModel)]="ticket.rascunho" [ngModelOptions]="{ standalone: true }" rows="5" maxlength="20000" class="w-full resize-y rounded-lg border border-[#d4dfd1] bg-white px-3 py-2.5 text-sm leading-6 text-[#36443b] outline-none focus:border-[#63846a] focus:ring-4 focus:ring-[#63846a]/10 disabled:bg-[#f2f4f1] disabled:text-[#667068]" [disabled]="busy() || !editingTicketIds().has(ticket.mensagemId)"></textarea>
                         </div>
                       </div>
 
@@ -346,19 +346,26 @@
                       }
 
                       <div class="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#edf0ec] pt-4">
-                        <details class="text-sm text-[#526258]">
-                          <summary class="cursor-pointer font-semibold text-[#416849] hover:text-[#173b30]">Rejeitar sugestão</summary>
-                          <div class="mt-3 w-full rounded-xl border border-[#f0d9d3] bg-[#fff8f6] p-4 sm:min-w-[280px]">
-                            <label [for]="'reason-' + ticket.mensagemId" class="mb-2 block text-sm font-medium text-[#70493f]">Motivo da rejeição</label>
-                            <textarea [id]="'reason-' + ticket.mensagemId" #reason rows="3" maxlength="2000" placeholder="Informe por que a sugestão não atende ao chamado..." class="w-full resize-y rounded-lg border border-[#ead4ce] bg-white px-3 py-2.5 text-sm leading-6 text-[#493a36] outline-none focus:border-[#c77a68] focus:ring-4 focus:ring-[#c77a68]/10"></textarea>
-                            <button type="button" [disabled]="busy()" class="mt-3 rounded-lg bg-[#9b493a] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#843b2e] disabled:opacity-60" (click)="review(ticket, 'rejeitada', undefined, reason.value)">Confirmar rejeição</button>
+                        @if (!editingTicketIds().has(ticket.mensagemId)) {
+                          <details class="text-sm text-[#526258]">
+                            <summary class="cursor-pointer font-semibold text-[#416849] hover:text-[#173b30]">Rejeitar sugestão</summary>
+                            <div class="mt-3 w-full rounded-xl border border-[#f0d9d3] bg-[#fff8f6] p-4 sm:min-w-[280px]">
+                              <label [for]="'reason-' + ticket.mensagemId" class="mb-2 block text-sm font-medium text-[#70493f]">Motivo da rejeição</label>
+                              <textarea [id]="'reason-' + ticket.mensagemId" #reason rows="3" maxlength="2000" placeholder="Informe por que a sugestão não atende ao chamado..." class="w-full resize-y rounded-lg border border-[#ead4ce] bg-white px-3 py-2.5 text-sm leading-6 text-[#493a36] outline-none focus:border-[#c77a68] focus:ring-4 focus:ring-[#c77a68]/10"></textarea>
+                              <button type="button" [disabled]="busy()" class="mt-3 rounded-lg bg-[#9b493a] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#843b2e] disabled:opacity-60" (click)="review(ticket, 'rejeitada', undefined, reason.value)">Confirmar rejeição</button>
+                            </div>
+                          </details>
+                          <div class="flex flex-wrap gap-2">
+                            <button type="button" [disabled]="busy()" class="rounded-lg border border-[#dfe5df] px-3.5 py-2.5 text-xs font-semibold text-[#526258] transition hover:bg-[#f8faf7] disabled:opacity-60" (click)="regenerateSuggestion(ticket)">{{ busy() ? 'Enviando...' : 'Reenviar sugestão' }}</button>
+                            <button type="button" [disabled]="busy()" class="rounded-lg border border-[#cbdcc7] px-3.5 py-2.5 text-xs font-semibold text-[#416849] transition hover:bg-[#f4f8f1] disabled:opacity-60" (click)="startEditing(ticket)">Modificar</button>
+                            <button type="button" [disabled]="busy()" class="rounded-lg bg-[#28533e] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#1d4533] disabled:opacity-60" (click)="review(ticket, 'aceita')">Aceitar sugestão</button>
                           </div>
-                        </details>
-                        <div class="flex flex-wrap gap-2">
-                          <button type="button" [disabled]="busy()" class="rounded-lg border border-[#dfe5df] px-3.5 py-2.5 text-xs font-semibold text-[#526258] transition hover:bg-[#f8faf7] disabled:opacity-60" (click)="regenerateSuggestion(ticket)">{{ busy() ? 'Enviando...' : 'Reenviar sugestão' }}</button>
-                          <button type="button" [disabled]="busy()" class="rounded-lg border border-[#cbdcc7] px-3.5 py-2.5 text-xs font-semibold text-[#416849] transition hover:bg-[#f4f8f1] disabled:opacity-60" (click)="review(ticket, 'editada', ticket.rascunho)">Modificar</button>
-                          <button type="button" [disabled]="busy()" class="rounded-lg bg-[#28533e] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#1d4533] disabled:opacity-60" (click)="review(ticket, 'aceita')">Aceitar sugestão</button>
-                        </div>
+                        } @else {
+                          <div class="flex flex-wrap gap-2">
+                            <button type="button" [disabled]="busy()" class="rounded-lg border border-[#dfe5df] px-3.5 py-2.5 text-xs font-semibold text-[#526258] transition hover:bg-[#f8faf7] disabled:opacity-60" (click)="cancelEditing(ticket)">Cancelar edição</button>
+                            <button type="button" [disabled]="busy()" class="rounded-lg bg-[#28533e] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#1d4533] disabled:opacity-60" (click)="review(ticket, 'editada', ticket.rascunho)">{{ busy() ? 'Enviando...' : 'Enviar resposta editada' }}</button>
+                          </div>
+                        }
                       </div>
                     </div>
                   </article>

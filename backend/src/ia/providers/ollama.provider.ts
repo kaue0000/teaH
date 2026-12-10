@@ -131,6 +131,12 @@ export class OllamaProvider implements ModeloProvider {
                     ],
                     stream: false,
                     ...(input.format ? { format: input.format } : {}),
+                    options: {
+                        temperature: 0.1,
+                        top_p: 0.9,
+                        repeat_penalty: 1.1,
+                        seed: 42,
+                    },
                 },
                 {
                     timeout,
@@ -237,6 +243,12 @@ export class OllamaProvider implements ModeloProvider {
                 messages: [message],
                 stream: false,
                 ...(input.format ? { format: input.format } : {}),
+                options: {
+                    temperature: 0.1,
+                    top_p: 0.9,
+                    repeat_penalty: 1.1,
+                    seed: 42,
+                },
             },
             { timeout },
             );

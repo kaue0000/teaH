@@ -1,0 +1,91 @@
+REGRAS GERAIS DA ESCOLA (DOCUMENTO FICTÍCIO PARA TESTE)
+
+Este documento é um exemplo inventado para testar o sistema. Os números, prazos e nomes não correspondem a nenhuma escola real. O ano letivo de referência é 2027.
+
+1. FREQUÊNCIA E FALTAS
+
+Frequência mínima: o aluno precisa ter, no mínimo, 75% de frequência nas aulas de cada disciplina para ser aprovado.
+
+Justificativa de falta: a falta pode ser justificada com atestado médico ou declaração do responsável. O documento deve ser entregue à coordenação em até 3 dias úteis após o retorno do aluno.
+
+Abono de falta: o abono de faltas é decidido pela coordenação pedagógica, e não pelo professor. O professor apenas registra a justificativa recebida.
+
+Atrasos: o aluno que chegar com até 15 minutos de atraso entra na aula. Após esse tempo, a entrada é autorizada pela coordenação, que registra o atraso.
+
+Saída antecipada: o aluno menor de idade só sai antes do fim das aulas com a presença do responsável ou com autorização escrita do responsável entregue à coordenação.
+
+2. AVALIAÇÕES E NOTAS
+
+Média: a média final de aprovação é 7,0. A nota de cada bimestre é a soma de uma prova e de atividades avaliativas.
+
+Divulgação de notas: o professor lança as notas no sistema (SIGAA) em até 10 dias úteis após a avaliação.
+
+Revisão de nota: o aluno ou o responsável pode pedir revisão de uma nota em até 5 dias úteis após a divulgação. O pedido é feito por escrito ao professor da disciplina, que responde após reavaliar a prova.
+
+Segunda chamada: o aluno que faltar a uma prova tem direito à segunda chamada mediante justificativa de falta válida. O pedido deve ser feito à coordenação em até 5 dias úteis após a prova.
+
+Recuperação: o aluno com média bimestral abaixo de 7,0 pode fazer a prova de recuperação, aplicada na semana seguinte ao fechamento do bimestre.
+
+Uso de celular em prova: o uso de celular ou de qualquer aparelho eletrônico durante a prova resulta em nota zero na avaliação.
+
+3. TRABALHOS E ATIVIDADES
+
+Entrega de trabalhos: os trabalhos são entregues pelo SIGAA, na data combinada em sala. O professor informa a data e o formato na proposta da atividade.
+
+Trabalho entregue com atraso: o trabalho entregue com atraso perde 1 ponto por dia, até o limite de 3 dias. Depois disso, o trabalho não é mais aceito, salvo decisão da coordenação.
+
+Plágio: trabalho copiado de colegas ou da internet recebe nota zero e o responsável é avisado pela coordenação.
+
+4. CONDUTA E UNIFORME
+
+Uniforme: o uso do uniforme é obrigatório. O aluno sem uniforme entra na aula, e o responsável é avisado.
+
+Celulares em sala: o celular deve permanecer guardado durante as aulas, salvo uso pedagógico autorizado pelo professor.
+
+Desrespeito e agressões: casos de desrespeito a colegas ou a funcionários, bullying ou agressão são encaminhados à coordenação, que conversa com os envolvidos e com os responsáveis. O professor não aplica sanção disciplinar sozinho.
+
+5. SAÚDE E SEGURANÇA
+
+Mal-estar e acidentes: em caso de mal-estar ou acidente, o professor leva o aluno à enfermaria e avisa a coordenação, que entra em contato com o responsável.
+
+Medicamentos: a escola só administra medicamento mediante receita médica e autorização escrita do responsável.
+
+6. COMUNICAÇÃO COM RESPONSÁVEIS
+
+Canais oficiais: a comunicação com responsáveis é feita pelo SIGAA e pela agenda do aluno.
+
+Prazo de resposta: a escola responde às mensagens de responsáveis em até 2 dias úteis.
+
+Reunião com professor: responsáveis que desejam conversar com um professor marcam o horário na coordenação.
+
+7. MATERIAIS E EQUIPAMENTOS
+
+Pedido de material: pedidos de material (caneta para quadro, papel, tinta) são feitos à coordenação por meio de chamado. O atendimento ocorre conforme a disponibilidade de estoque.
+
+Defeito em equipamento: defeitos em projetor, computador ou ar-condicionado são registrados em chamado ao setor de manutenção, com a identificação da sala.
+
+8. ACESSO AOS SISTEMAS
+
+Senha do SIGAA: a recuperação de senha do SIGAA é feita pela secretaria. A senha é pessoal e não deve ser compartilhada com ninguém, nem com professores.
+
+Dúvidas de uso do SIGAA: dúvidas sobre como usar o sistema são enviadas à secretaria.
+
+9. HORÁRIOS DE AULA DO PROFESSOR
+
+Os horários abaixo são do professor deste exemplo. Cada linha traz uma turma.
+
+7º ano A: segunda-feira das 9h30 às 10h30; terça-feira das 10h30 às 11h30.
+
+7º ano B: terça-feira das 8h30 às 9h30; quinta-feira das 10h30 às 11h30.
+
+8º ano B: segunda-feira das 7h às 8h; quarta-feira das 8h30 às 9h30.
+
+Atendimento a alunos: segunda-feira das 8h30 às 9h30; quinta-feira das 9h30 às 10h30. Nesses horários, o professor tira dúvidas e orienta os alunos.
+
+10. CALENDÁRIO LETIVO (REFERÊNCIA)
+
+Início do ano letivo: 1º de fevereiro de 2027.
+
+Recesso de julho: de 12 a 23 de julho de 2027.
+
+Fim do ano letivo: 17 de dezembro de 2027.

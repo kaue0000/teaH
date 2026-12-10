@@ -67,6 +67,8 @@ const DECISAO_NAO_AUTORIZADA = [
 
 const FRASE_PROIBIDA_NO_RASCUNHO =
   'O modelo comentou instruções ou o funcionamento do sistema';
+const CARACTERES_CORROMPIDOS_NO_RASCUNHO =
+  'O modelo retornou caracteres corrompidos';
 const TEMPO_INVENTADO = 'O modelo retornou tempo inventado';
 const PADROES_TEMPO =
   /\b(?:desde\s+ontem|ontem|hoje|anteontem|semana\s+passada|mês\s+passado|ano\s+passado|há\s+\d+\s+dias?|nos\s+últimos\s+\d+\s+dias?|nos\s+últimos\s+\d+\s+meses?)\b/i;
@@ -125,6 +127,17 @@ const RESPOSTA_PEDIR_DESCRICAO = {
   informacoesAdicionais: ['Descrição da dúvida ou da solicitação'],
   revisaoHumanaObrigatoria: true as const,
 };
+
+const RESPOSTA_SEM_FONTE_HORARIO = {
+  rascunho:
+    'Olá. Entendo a dúvida sobre o horário das aulas. Não é possível confirmar essa informação pelo material disponível.',
+  informacoesAdicionais: [] as string[],
+  revisaoHumanaObrigatoria: true as const,
+};
+
+function consultaHorarioSemFonte(texto: string): boolean {
+  return /\b(?:horário|horarios|horarios?|aula|aulas)\b/i.test(texto);
+}
 
 function textoCurtoDemais(texto: string): boolean {
   const palavras =
@@ -206,6 +219,14 @@ function parseSugestaoResposta(
   }
 
   const rascunhoNormalizado = rascunho.trim();
+
+  if (
+    /[\u0000-\u0008\u000B-\u001F\u007F-\u009F\uFFFD]/u.test(
+      rascunhoNormalizado,
+    ) || /[≑≚≗‧]|çó|aó|d‧/.test(rascunhoNormalizado)
+  ) {
+    throw new BadGatewayException(CARACTERES_CORROMPIDOS_NO_RASCUNHO);
+  }
 
   if (
     informacoesAdicionais.length > 3 ||
@@ -348,6 +369,9 @@ export class SugestaoRespostaService {
     }
 
     const fontes = await this.materiais.buscarContexto(professor, texto);
+    if (!fontes.length && consultaHorarioSemFonte(texto)) {
+      return this.criarRespostaSemFonteHorario(texto, 'validação-local');
+    }
     const mensagemComContexto = this.adicionarContexto(mensagem, fontes);
     for (let tentativa = 0; tentativa < 2; tentativa += 1) {
       this.registrarPrompt(mensagem);
@@ -371,11 +395,14 @@ export class SugestaoRespostaService {
         };
       } catch (error) {
         if (error instanceof BadGatewayException) {
-          if (tentativa === 0 && error.message === FRASE_PROIBIDA_NO_RASCUNHO) {
+          const deveTentarNovamente =
+            error.message === FRASE_PROIBIDA_NO_RASCUNHO ||
+            error.message === CARACTERES_CORROMPIDOS_NO_RASCUNHO;
+          if (tentativa === 0 && deveTentarNovamente) {
             continue;
           }
 
-          if (tentativa === 1 && error.message === FRASE_PROIBIDA_NO_RASCUNHO) {
+          if (tentativa === 1 && deveTentarNovamente) {
             return this.criarRespostaFixa(texto, resultado.modelo);
           }
         }
@@ -423,11 +450,14 @@ export class SugestaoRespostaService {
         };
       } catch (error) {
         if (error instanceof BadGatewayException) {
-          if (tentativa === 0 && error.message === FRASE_PROIBIDA_NO_RASCUNHO) {
+          const deveTentarNovamente =
+            error.message === FRASE_PROIBIDA_NO_RASCUNHO ||
+            error.message === CARACTERES_CORROMPIDOS_NO_RASCUNHO;
+          if (tentativa === 0 && deveTentarNovamente) {
             continue;
           }
 
-          if (tentativa === 1 && error.message === FRASE_PROIBIDA_NO_RASCUNHO) {
+          if (tentativa === 1 && deveTentarNovamente) {
             return this.criarRespostaFixa(textoOriginal, resultado.modelo);
           }
         }
@@ -480,6 +510,19 @@ export class SugestaoRespostaService {
         SugestaoRespostaService.name,
       );
     }
+  }
+
+  private criarRespostaSemFonteHorario(
+    texto: string,
+    modelo: string,
+  ): SugestaoRespostaResultado {
+    return {
+      texto: mascararDadosSensiveis(sanitizarMarcadoresChamado(texto)),
+      ...RESPOSTA_SEM_FONTE_HORARIO,
+      modelo,
+      status: 'RASCUNHO',
+      fontes: [],
+    };
   }
 
   private criarRespostaFixa(
