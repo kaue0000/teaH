@@ -4,17 +4,6 @@ Aplicação Angular para alunos e professores, integrada à API NestJS do teaH.
 
 ## Executar
 
-<<<<<<< HEAD
-To start the local prototype server, run:
-
-```bash
-npm start
-```
-
-Open `http://localhost:3001/` after the server starts. The login, registration,
-calls, and sample replies are local demonstrations; no backend or AI is used.
-The application automatically reloads whenever you modify its source files.
-=======
 Na raiz do projeto, `docker compose up` inicia o frontend em
 `http://localhost:4200` e o backend em `http://localhost:3001`. O frontend usa
 por padrão o backend na mesma máquina, na porta `3001`.
@@ -26,9 +15,10 @@ npm ci
 npm start
 ```
 
+O servidor Angular fica disponível em `http://localhost:4200`.
+
 Para apontar o navegador a uma API em outro endereço, defina
 `window.__TEAH_API_URL__` antes de iniciar a aplicação, por exemplo:
->>>>>>> 85e8857 (docs: Documenta informações sobre o frontend e a integração com o backend)
 
 ```html
 <script>

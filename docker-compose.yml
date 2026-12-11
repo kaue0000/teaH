@@ -73,7 +73,7 @@ services:
   frontend:
     image: node:22-alpine
     working_dir: /app
-    command: sh -c "npm ci && npm start -- --host 0.0.0.0"
+    command: sh -c "npm ci && npm start"
     ports:
       - "4200:4200"
     volumes:
