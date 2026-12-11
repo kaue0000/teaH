@@ -204,20 +204,13 @@ describe('Feature 3 - sugestão de resposta', () => {
       ),
     ).resolves.toMatchObject({
       rascunho:
-        'Olá. Vejo que o atendimento a alunos ocorre na quinta-feira das 9h30 às 10h30 e na sexta-feira das 14h às 15h.',
+        'Olá. Na quinta-feira e sexta-feira, das 9h30 às 10h30 realizo atendimento a alunos; das 14h às 15h realizo atendimento a alunos.',
       informacoesAdicionais: [],
       fontes,
+      modelo: 'rag-horario',
     });
 
-    expect(gerar).toHaveBeenCalledTimes(1);
-    expect(gerar).toHaveBeenCalledWith(
-      expect.objectContaining({
-        mensagem: expect.stringMatching(
-          /Atendimento a alunos: quinta-feira das 9h30 às 10h30; sexta-feira das 14h às 15h/,
-        ),
-        format: 'json',
-      }),
-    );
+    expect(gerar).not.toHaveBeenCalled();
   });
 
   it('gera sugestão com imagem mesmo sem texto digitado', async () => {
@@ -257,6 +250,49 @@ describe('Feature 3 - sugestão de resposta', () => {
     expect(analisarArquivo).not.toHaveBeenCalled();
   });
 
+  it('consulta o RAG antes de tratar aula em dia específico como mensagem curta', async () => {
+    const professor: AuthenticatedProfessor = {
+      uid: 'professor-uid',
+      email: 'professor@example.com',
+      nome: 'Professor',
+    };
+    const fontes: FonteRag[] = [
+      {
+        trechoDocumentoId: '31',
+        documento: 'Horários',
+        trecho:
+          'Horário 07:00-08:00: segunda: 8º ano B. Horário 08:30-09:30: segunda: Atendimento a alunos.',
+      },
+    ];
+    buscarContexto.mockResolvedValue(fontes);
+    gerar.mockResolvedValue({
+      resposta: resposta(
+        'Olá. Vejo que o atendimento a alunos ocorre na segunda-feira das 8h30 às 9h30.',
+      ),
+      modelo: 'llama3.2:latest',
+    });
+
+    await expect(
+      service.sugerirResposta(
+        'Você dá aula segunda-feira?',
+        undefined,
+        professor,
+      ),
+    ).resolves.toMatchObject({
+      rascunho:
+        'Olá. Na segunda-feira, das 7h às 8h dou aula ao 8º ano B; das 8h30 às 9h30 realizo atendimento a alunos.',
+      informacoesAdicionais: [],
+      fontes,
+      modelo: 'rag-horario',
+    });
+
+    expect(buscarContexto).toHaveBeenCalledWith(
+      professor,
+      'Você dá aula segunda-feira?',
+    );
+    expect(gerar).not.toHaveBeenCalled();
+  });
+
   it('informa falta de fonte para consulta completa sobre horário sem inventar horários', async () => {
     await expect(
       service.sugerirResposta(
@@ -275,16 +311,97 @@ describe('Feature 3 - sugestão de resposta', () => {
     expect(gerar).not.toHaveBeenCalled();
   });
 
-  it('pede o assunto sem consultar o modelo para mensagens curtas sem contexto', async () => {
+  it('preserva fontes e responde férias naturalmente após uma saída corrompida', async () => {
+    const professor: AuthenticatedProfessor = {
+      uid: 'professor-uid',
+      email: 'professor@example.com',
+      nome: 'Professor',
+    };
+    const fontes: FonteRag[] = [
+      {
+        trechoDocumentoId: '40',
+        documento: 'Regras gerais',
+        trecho:
+          'Recesso de julho: de 12 a 23 de julho de 2027. Fim do ano letivo: 17 de dezembro de 2027.',
+      },
+    ];
+    buscarContexto.mockResolvedValue(fontes);
+    gerar
+      .mockResolvedValueOnce({
+        resposta: resposta('Ol≑. Entendo a d‧vida sobre férias.'),
+        modelo: 'llama3.2:latest',
+      })
+      .mockResolvedValueOnce({
+        resposta: resposta('Ol≑. Entendo a d‧vida sobre férias.'),
+        modelo: 'llama3.2:latest',
+      });
+
+    await expect(
+      service.sugerirResposta('Quando teremos férias?', undefined, professor),
+    ).resolves.toMatchObject({
+      rascunho:
+        'Olá. O recesso de julho está previsto para 12 a 23 de julho de 2027.',
+      informacoesAdicionais: [],
+      fontes,
+    });
+  });
+
+  it('consulta o RAG para férias antes de usar o fallback curto', async () => {
+    const professor: AuthenticatedProfessor = {
+      uid: 'professor-uid',
+      email: 'professor@example.com',
+      nome: 'Professor',
+    };
+    const fontes: FonteRag[] = [
+      {
+        trechoDocumentoId: '40',
+        documento: 'Regras gerais',
+        trecho:
+          'Recesso de julho: de 12 a 23 de julho de 2027. Fim do ano letivo: 17 de dezembro de 2027.',
+      },
+    ];
+    buscarContexto.mockResolvedValue(fontes);
+    gerar.mockResolvedValue({
+      resposta: resposta(
+        'Olá. Entendo a dúvida sobre as férias. O recesso de julho ocorre de 12 a 23 de julho de 2027.',
+      ),
+      modelo: 'llama3.2:latest',
+    });
+
+    await expect(
+      service.sugerirResposta('Quando teremos férias?', undefined, professor),
+    ).resolves.toMatchObject({
+      rascunho:
+        'Olá. Entendo a dúvida sobre as férias. O recesso de julho ocorre de 12 a 23 de julho de 2027.',
+      informacoesAdicionais: [],
+      fontes,
+    });
+
+    expect(buscarContexto).toHaveBeenCalledWith(
+      professor,
+      'Quando teremos férias?',
+    );
+    expect(gerar).toHaveBeenCalledTimes(1);
+  });
+
+  it('pede o assunto para mensagens curtas sem contexto após consultar o RAG', async () => {
+    gerar.mockResolvedValue({
+      resposta: resposta(
+        'Olá. Para eu poder ajudar, poderia descrever a dúvida ou a solicitação que você deseja encaminhar?',
+        ['Descrição da dúvida ou da solicitação'],
+      ),
+      modelo: 'llama3.2:latest',
+    });
+
     await expect(
       service.sugerirResposta('Este é meu chamado'),
     ).resolves.toMatchObject({
       rascunho: expect.stringContaining('descrever a dúvida ou a solicitação'),
       informacoesAdicionais: ['Descrição da dúvida ou da solicitação'],
-      modelo: 'validação-local',
+      modelo: 'llama3.2:latest',
     });
 
-    expect(gerar).not.toHaveBeenCalled();
+    expect(gerar).toHaveBeenCalledTimes(1);
     expect(analisarArquivo).not.toHaveBeenCalled();
   });
 

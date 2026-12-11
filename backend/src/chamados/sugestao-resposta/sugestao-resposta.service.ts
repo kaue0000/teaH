@@ -135,6 +135,17 @@ const RESPOSTA_SEM_FONTE_HORARIO = {
   revisaoHumanaObrigatoria: true as const,
 };
 
+function normalizarHorarioFonte(valor: string): string {
+  let horario = valor.trim().replace(/[.h]/gi, ':').replace(/:+/g, ':');
+  if (/^\d{1,2}$/.test(horario)) {
+    return `${horario}:00`;
+  }
+  if (/^\d{1,2}:$/.test(horario)) {
+    return `${horario}00`;
+  }
+  return horario;
+}
+
 function consultaHorarioSemFonte(texto: string): boolean {
   return /\b(?:horário|horarios|horarios?|aula|aulas)\b/i.test(texto);
 }
@@ -303,10 +314,6 @@ export class SugestaoRespostaService {
       );
     }
 
-    if (!arquivo && textoCurtoDemais(texto)) {
-      return this.criarRespostaFixa(texto, 'validação-local');
-    }
-
     const mensagem = buildSugestaoRespostaPrompt(
       texto ||
         'O solicitante enviou apenas o arquivo anexado como descrição do chamado. Use o conteúdo do arquivo como contexto.',
@@ -369,8 +376,18 @@ export class SugestaoRespostaService {
     }
 
     const fontes = await this.materiais.buscarContexto(professor, texto);
-    if (!fontes.length && consultaHorarioSemFonte(texto)) {
-      return this.criarRespostaSemFonteHorario(texto, 'validação-local');
+    Logger.warn(
+      JSON.stringify({
+        chamado: texto,
+        professorUid: professor?.uid,
+        quantidadeFontes: fontes.length,
+      }),
+      SugestaoRespostaService.name,
+    );
+    if (consultaHorarioSemFonte(texto)) {
+      return fontes.length
+        ? this.criarRespostaHorarioComFonte(texto, fontes)
+        : this.criarRespostaSemFonteHorario(texto, 'validação-local');
     }
     const mensagemComContexto = this.adicionarContexto(mensagem, fontes);
     for (let tentativa = 0; tentativa < 2; tentativa += 1) {
@@ -403,7 +420,7 @@ export class SugestaoRespostaService {
           }
 
           if (tentativa === 1 && deveTentarNovamente) {
-            return this.criarRespostaFixa(texto, resultado.modelo);
+            return this.criarRespostaFixa(texto, resultado.modelo, fontes);
           }
         }
 
@@ -458,7 +475,7 @@ export class SugestaoRespostaService {
           }
 
           if (tentativa === 1 && deveTentarNovamente) {
-            return this.criarRespostaFixa(textoOriginal, resultado.modelo);
+            return this.criarRespostaFixa(textoOriginal, resultado.modelo, fontes);
           }
         }
 
@@ -512,6 +529,115 @@ export class SugestaoRespostaService {
     }
   }
 
+  private criarRespostaHorarioComFonte(
+    texto: string,
+    fontes: FonteRag[],
+  ): SugestaoRespostaResultado {
+    const textoNormalizado = texto.toLocaleLowerCase('pt-BR');
+    const dias = ['segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado', 'domingo']
+      .filter((dia) => textoNormalizado.includes(dia));
+
+    const entradas: string[] = [];
+    for (const fonte of fontes) {
+      const trecho = fonte.trecho.replace(/\r\n?/g, '\n');
+      const linhasHorario = trecho.matchAll(
+        /Horário\s+(\d{1,2}:\d{2})\s*[-–]\s*(\d{1,2}:\d{2})\s*:\s*([^\n.]+)/gi,
+      );
+
+      let encontrouTabela = false;
+      for (const linha of linhasHorario) {
+        encontrouTabela = true;
+        const conteudo = linha[3];
+        for (const dia of dias) {
+          const valorDia = conteudo.match(
+            new RegExp(`${dia}\s*:\s*([^;]+)`, 'i'),
+          )?.[1]?.trim();
+          if (valorDia) {
+            entradas.push(`${linha[1]}-${linha[2]}: ${valorDia}`);
+          }
+        }
+      }
+
+      if (!encontrouTabela && /atendimento a alunos/i.test(trecho)) {
+        for (const dia of dias) {
+          const posicaoDia = trecho
+            .toLocaleLowerCase('pt-BR')
+            .indexOf(`${dia}-feira`);
+          if (posicaoDia < 0) continue;
+
+          const textoAposDia = trecho.slice(posicaoDia);
+          const proximoDia = dias
+            .map((outroDia) =>
+              textoAposDia
+                .toLocaleLowerCase('pt-BR')
+                .indexOf(`${outroDia}-feira`, 1),
+            )
+            .filter((posicao) => posicao > 0)
+            .sort((a, b) => a - b)[0];
+          const segmento = textoAposDia.slice(
+            0,
+            proximoDia ?? textoAposDia.length,
+          );
+          const horarios = segmento.match(
+            /\b(?:\d{1,2}h\d{1,2}|\d{1,2}h|\d{1,2}[:.]\d{1,2}|\d{1,2})\b/gi,
+          );
+          if (horarios && horarios.length >= 2) {
+            const inicio = normalizarHorarioFonte(horarios[0]);
+            const fim = normalizarHorarioFonte(horarios[1]);
+            entradas.push(`${inicio}-${fim}: Atendimento a alunos`);
+          }
+        }
+      }
+    }
+
+    const horariosUnicos = [...new Set(entradas)].slice(0, 6);
+    const nomeDias = dias.map((dia) => `${dia}-feira`).join(' e ');
+
+    let fraseHorarios = '';
+    if (horariosUnicos.length) {
+      const aulas = horariosUnicos
+        .filter((entrada) => !entrada.endsWith('Atendimento a alunos'))
+        .map((entrada) => {
+          const separador = entrada.indexOf(': ');
+          const horario = entrada.slice(0, separador);
+          const valor = entrada.slice(separador + 2);
+          const horarioNatural = horario
+            .replace(/^0/, '')
+            .replace('-0', '-')
+            .replace(/:00/g, 'h')
+            .replace(/:(\d{2})/g, 'h$1');
+          return `das ${horarioNatural.split('-')[0]} às ${horarioNatural.split('-')[1]} dou aula ao ${valor}`;
+        });
+      const atendimentos = horariosUnicos
+        .filter((entrada) => entrada.endsWith('Atendimento a alunos'))
+        .map((entrada) => {
+          const horario = entrada.slice(0, entrada.indexOf(': '))
+            .replace(/^0/, '')
+            .replace('-0', '-')
+            .replace(/:00/g, 'h')
+            .replace(/:(\d{2})/g, 'h$1');
+          return `das ${horario.split('-')[0]} às ${horario.split('-')[1]} realizo atendimento a alunos`;
+        });
+
+      const partes = [...aulas, ...atendimentos];
+      fraseHorarios = partes.join('; ');
+    }
+
+    const rascunho = fraseHorarios
+      ? `Olá. Na ${nomeDias || 'data indicada'}, ${fraseHorarios}.`
+      : `Olá. Não foi possível confirmar com segurança os horários de ${nomeDias || 'aulas'} pelo material disponível.`;
+
+    return {
+      texto: mascararDadosSensiveis(sanitizarMarcadoresChamado(texto)),
+      rascunho,
+      informacoesAdicionais: [],
+      revisaoHumanaObrigatoria: true,
+      modelo: 'rag-horario',
+      status: 'RASCUNHO',
+      fontes,
+    };
+  }
+
   private criarRespostaSemFonteHorario(
     texto: string,
     modelo: string,
@@ -528,13 +654,36 @@ export class SugestaoRespostaService {
   private criarRespostaFixa(
     texto: string,
     modelo: string,
+    fontes: FonteRag[] = [],
   ): SugestaoRespostaResultado {
+    const textoNormalizado = texto.toLocaleLowerCase('pt-BR');
+    if (
+      /férias?|recesso|feriado|folga/i.test(textoNormalizado)
+    ) {
+      const recesso = fontes
+        .map((fonte) => fonte.trecho)
+        .join(' ')
+        .match(/Recesso de julho:\s*de\s*[^.]+\./i)?.[0];
+      if (recesso) {
+        return {
+          texto: mascararDadosSensiveis(sanitizarMarcadoresChamado(texto)),
+          rascunho:
+            `Olá. O recesso de julho está previsto para ${recesso.replace(/^Recesso de julho:\s*de\s*/i, '').replace(/\.$/, '')}.`,
+          informacoesAdicionais: [],
+          revisaoHumanaObrigatoria: true,
+          modelo,
+          status: 'RASCUNHO',
+          fontes,
+        };
+      }
+    }
+
     return {
       texto: mascararDadosSensiveis(sanitizarMarcadoresChamado(texto)),
       ...RESPOSTA_PEDIR_DESCRICAO,
       modelo,
       status: 'RASCUNHO',
-      fontes: [],
+      fontes,
     };
   }
 }
